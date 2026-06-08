@@ -73,6 +73,39 @@ def test_bad_domain_rejected(tmp_path):
         load_scenario(root, "x")
 
 
+def test_bad_atomic_id_rejected(tmp_path):
+    body = (
+        "id: x\ntitle: x\ntechniques:\n  - attack: T1087.001\n"
+        '    atomic: "oops; rm -rf /"\n    domain: host\n'
+        "    detection:\n      name: d\n      search: d.spl\n      expect: fires\n"
+        "    fixture: f.jsonl\n"
+    )
+    root = _write(tmp_path, body)
+    with pytest.raises(ScenarioError, match="atomic"):
+        load_scenario(root, "x")
+
+
+def test_scenario_id_traversal_rejected(tmp_path):
+    (tmp_path / "scenarios").mkdir()
+    with pytest.raises(ScenarioError, match="outside the scenarios"):
+        load_scenario(tmp_path / "scenarios", "../../etc")
+
+
+def test_index_override_loads(tmp_path):
+    scenario_dir = tmp_path / "scenarios" / "x"
+    scenario_dir.mkdir(parents=True)
+    (scenario_dir / "d.spl").write_text("index=suricata x", encoding="utf-8")
+    (scenario_dir / "f.jsonl").write_text("{}\n", encoding="utf-8")
+    (scenario_dir / "scenario.yaml").write_text(
+        "id: x\ntitle: x\ntechniques:\n  - attack: T1071.001\n    domain: network\n"
+        "    index: suricata\n    detection:\n      name: d\n      search: d.spl\n"
+        "      expect: fires\n    fixture: f.jsonl\n",
+        encoding="utf-8",
+    )
+    scenario = load_scenario(tmp_path / "scenarios", "x")
+    assert scenario.techniques[0].index == "suricata"
+
+
 def test_path_traversal_rejected(tmp_path):
     root = _write(
         tmp_path,

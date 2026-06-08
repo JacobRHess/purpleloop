@@ -85,3 +85,18 @@ def test_post_events_non_200_raises():
 def test_count_parses_tstats():
     client, _ = _client(FakeResp(payload={"results": [{"count": "5"}]}))
     assert client.count("host") == 5
+
+
+def test_count_empty_returns_zero():
+    client, _ = _client(FakeResp(payload={"results": []}))
+    assert client.count("host") == 0
+
+
+def test_wait_for_count_returns_when_reached():
+    client, _ = _client(FakeResp(payload={"results": [{"count": "3"}]}))
+    client.wait_for_count("host", expected=2, timeout=1.0, poll=0.01)
+
+
+def test_wait_for_count_times_out_quietly():
+    client, _ = _client(FakeResp(payload={"results": [{"count": "0"}]}))
+    client.wait_for_count("host", expected=5, timeout=0.05, poll=0.01)

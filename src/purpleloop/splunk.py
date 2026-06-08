@@ -18,7 +18,7 @@ import urllib3
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
-_DEV_HEC_TOKEN = "00000000-0000-0000-0000-000000000000"  # noqa: S105 - well-known lab token
+_DEV_HEC_TOKEN = "00000000-0000-0000-0000-000000000000"  # noqa: S105  # nosec B105
 
 
 class SplunkError(RuntimeError):
@@ -31,7 +31,7 @@ class SplunkConfig:
     hec_port: int = 8088
     api_port: int = 8089
     username: str = "admin"
-    password: str = "changeme"  # noqa: S105 - lab default, overridden via --splunk-password
+    password: str = "changeme"  # noqa: S105 - lab default, see --splunk-password
     hec_token: str = _DEV_HEC_TOKEN
     timeout: int = 60
 

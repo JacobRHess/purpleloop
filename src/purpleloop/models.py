@@ -18,6 +18,11 @@ from pathlib import Path
 import yaml
 
 _ATTACK_ID_RE = re.compile(r"^(T\d{4}(\.\d{3})?|TA\d{4}|S\d{4}|G\d{4}|M\d{4})$")
+# An atomic id is a technique plus a test number. It is interpolated into the
+# Invoke-AtomicTest command in live mode, so it must be strictly constrained here
+# to keep a malicious scenario.yaml from reaching pwsh as arbitrary script.
+_ATOMIC_ID_RE = re.compile(r"^T\d{4}(\.\d{3})?-\d+$")
+_INDEX_RE = re.compile(r"^[a-z0-9_]+$")
 _SCENARIO_MAX_BYTES = 1 * 1024 * 1024
 
 
@@ -49,6 +54,7 @@ class Technique:
     domain: Domain
     detection: Detection
     fixture: Path
+    index: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -114,13 +120,18 @@ def _parse_technique(repo_root: Path, base: Path, raw: object, index: int) -> Te
         raise ScenarioError(f"{ctx}.domain: must be 'host' or 'network'") from exc
 
     atomic = raw.get("atomic")
-    if atomic is not None and not isinstance(atomic, str):
-        raise ScenarioError(f"{ctx}.atomic: must be a string when present")
+    if atomic is not None and (not isinstance(atomic, str) or not _ATOMIC_ID_RE.match(atomic)):
+        raise ScenarioError(f"{ctx}.atomic: must look like 'T1234.001-2'")
+
+    lab_index = raw.get("index")
+    if lab_index is not None and (not isinstance(lab_index, str) or not _INDEX_RE.match(lab_index)):
+        raise ScenarioError(f"{ctx}.index: must be a simple index name ([a-z0-9_]+)")
 
     return Technique(
         attack=attack,
         atomic=atomic,
         domain=domain,
+        index=lab_index,
         detection=_parse_detection(repo_root, base, _require(raw, "detection", ctx), ctx),
         fixture=_contained_path(repo_root, base, _require(raw, "fixture", ctx), f"{ctx}.fixture"),
     )
@@ -129,6 +140,8 @@ def _parse_technique(repo_root: Path, base: Path, raw: object, index: int) -> Te
 def load_scenario(scenarios_root: Path, scenario_id: str) -> Scenario:
     repo_root = scenarios_root.resolve().parent
     base = (scenarios_root / scenario_id).resolve()
+    if not base.is_relative_to(scenarios_root.resolve()):
+        raise ScenarioError(f"scenario id {scenario_id!r} resolves outside the scenarios directory")
     manifest = base / "scenario.yaml"
 
     try:

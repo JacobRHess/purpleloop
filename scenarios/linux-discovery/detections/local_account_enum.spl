@@ -1,5 +1,4 @@
- index=host sourcetype="sysmon:linux" EventID=1
+index=host sourcetype="sysmon:linux" EventID=1
 | eval cmd=lower(CommandLine)
 | where match(cmd, "(getent\s+(passwd|shadow)|/etc/(passwd|shadow)|\blastlog\b|\bcompgen\s+-u)")
 | stats count min(_time) as first_seen max(_time) as last_seen values(cmd) as commands by host, User
-| where count >= 1

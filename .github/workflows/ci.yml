@@ -28,10 +28,12 @@ jobs:
           uv run ruff format --check .
       - name: Type-check
         run: uv run mypy
-      - name: Security scan
+      - name: Security scan (source)
         run: uv run bandit -c pyproject.toml -q -r src
-      - name: Tests
-        run: uv run pytest -q
+      - name: Vulnerable dependency scan
+        run: uv run pip-audit --skip-editable
+      - name: Tests with coverage gate
+        run: uv run pytest -q --cov
 
   # Phase 2: a `validate` job will boot Splunk in Docker, replay each scenario's
   # fixture over HEC, run the detections, and assert each fires or stays silent,

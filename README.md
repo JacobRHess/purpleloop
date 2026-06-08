@@ -4,10 +4,9 @@ A closed-loop purple-team detection lab. It emulates an ATT&CK technique, captur
 the host and network telemetry the attack produces, ships it to Splunk, replays the
 detections, and reports which ones fired. The whole loop runs on one machine.
 
-Most of a detection portfolio proves a rule fires on traffic you handed it. This
-proves something harder: run the attack, collect whatever it actually generated, and
-measure how much of it the detections caught. Coverage you can rerun, not coverage
-you claim.
+I run the attack, collect whatever telemetry it actually generates, and measure how
+much of it my detections catch. Every run regenerates that coverage from live results,
+so I can rerun it on demand.
 
 ## The loop
 
@@ -76,11 +75,11 @@ uv run purpleloop run --scenario linux-discovery --mode fixture \
 
 ## Status
 
-Phase 2 is complete: the loop runs end to end in fixture mode (ingest -> detect ->
-report), with a coverage page and a Navigator layer, across two scenarios (a host and a
-network one). Phase 3 has started: the emulation primitive and `run_live` are wired;
-running it for real needs the lab up and the victim provisioned. See
-`docs/ARCHITECTURE.md`.
+The loop is built and unit-tested end to end in fixture mode (Splunk and subprocess
+faked), across two scenarios (a host and a network one), and it renders a coverage page
+and a Navigator layer. It has not been run against a live Splunk yet; that run, and the
+CI `validate` job that automates it, is the next step. Phase 3 (live emulation) is wired
+but needs the lab and victim provisioned. See `docs/ARCHITECTURE.md`.
 
 ## License
 

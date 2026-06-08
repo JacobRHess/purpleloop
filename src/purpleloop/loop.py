@@ -17,10 +17,14 @@ from purpleloop.emulate import emulate
 from purpleloop.models import Domain, Expect, Scenario, Technique
 from purpleloop.splunk import SplunkClient
 
-# Which lab index a domain's telemetry lands in, and therefore where its detection
-# looks. A network detection that needs Suricata rather than Zeek will carry an
-# explicit index in Phase 3; for now the two domains map to one index each.
+# The lab index a domain's telemetry lands in by default, and therefore where its
+# detection looks. A technique can override this (a Suricata network detection sets
+# index: suricata in its scenario) via Technique.index.
 _DOMAIN_INDEX: dict[Domain, str] = {Domain.HOST: "host", Domain.NETWORK: "zeek"}
+
+
+def _index_for(technique: Technique) -> str:
+    return technique.index or _DOMAIN_INDEX[technique.domain]
 
 
 @dataclass(frozen=True, slots=True)
@@ -76,7 +80,7 @@ def _evaluate(
 def run_fixture(scenario: Scenario, client: SplunkClient) -> RunResult:
     ingested: dict[str, int] = {}
     for technique in scenario.techniques:
-        index = _DOMAIN_INDEX[technique.domain]
+        index = _index_for(technique)
         events = _load_fixture(technique)
         client.post_events(events, index=index)
         ingested[index] = ingested.get(index, 0) + len(events)

@@ -1,6 +1,5 @@
- index=zeek sourcetype="zeek:json" query=*
+index=zeek sourcetype="zeek:json" query=*
 | eval qlen=len(query)
 | where qlen >= 40
-| rename "id.orig_h" as src
-| stats count dc(query) as unique_queries by src
+| stats count dc(query) as unique_queries by src_ip
 | where count >= 5

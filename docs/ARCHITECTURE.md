@@ -54,9 +54,9 @@ captured live or replayed from a fixture does not change how it is judged.
 | `src/purpleloop/emulate.py` | Runs an Atomic Red Team test in the victim container; returns the command(s) executed and the run window. |
 | `src/purpleloop/loop.py` | Orchestrates a scenario run across the five stages in either mode; returns a `RunResult`. |
 | `src/purpleloop/report.py` | Renders the coverage HTML and the Navigator layer from a `RunResult`. |
-| `src/purpleloop/cli.py` | `purpleloop list | run | report`. |
+| `src/purpleloop/cli.py` | `purpleloop list` and `purpleloop run` (run takes `--report` and `--layer`). |
 | `lab/docker-compose.yml` | Splunk + Zeek + Suricata + Linux victim. |
-| `lab/splunk/` | indexes, HEC and monitor inputs, CIM-ish field extractions. |
+| `lab/splunk/` | indexes, HEC and monitor inputs, and `props.conf` (JSON field extraction). |
 | `scenarios/<id>/` | `scenario.yaml`, detection searches, and a telemetry `fixture.jsonl`. |
 
 ## Scenario format
@@ -80,7 +80,7 @@ The model treats this as untrusted input: ATT&CK ids are format-checked, every
 referenced path is resolved and required to live inside the repo, and `domain`/`expect`
 are closed enums. This is the same posture as the `flipperdetect` manifest loader.
 
-## Reuse, not reinvention
+## Reuse from the portfolio
 
 This project deliberately stands on the existing portfolio rather than rebuilding it:
 
@@ -96,11 +96,13 @@ This project deliberately stands on the existing portfolio rather than rebuildin
 
 ## CI
 
-Two jobs, mirroring the established pattern. A **static** job runs ruff, mypy, and the
-offline tests (model loading, report rendering, detection-search assembly). A
-**validate** job boots Splunk in Docker, replays each scenario's fixture over HEC, runs
-the detections, and asserts each one fires or stays silent as the scenario declares.
-Live emulation is not run in CI; it is the operator's loop.
+Today CI runs one offline **static** job: ruff, mypy, bandit, pip-audit, and the unit
+tests with a coverage gate (model loading, the Splunk client with the network faked,
+loop orchestration against a fake backend, report rendering). A **validate** job that
+boots Splunk in Docker, replays each scenario's fixture over HEC, and asserts each
+detection fires or stays silent is the next step; it is stubbed in `ci.yml` and lands
+once a live run confirms the example end to end. Live emulation is not run in CI; it is
+the operator's loop.
 
 ## Why Linux-first
 

@@ -18,6 +18,7 @@ services:
     volumes:
       - ./splunk/indexes.conf:/opt/splunk/etc/system/local/indexes.conf:ro
       - ./splunk/inputs.conf:/opt/splunk/etc/system/local/inputs.conf:ro
+      - ./splunk/props.conf:/opt/splunk/etc/system/local/props.conf:ro
       - ./data:/lab/data:ro
 
   zeek:

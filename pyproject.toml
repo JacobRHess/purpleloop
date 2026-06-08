@@ -49,12 +49,16 @@ ignore = ["TRY003"]
 # B404/B603: subprocess is used deliberately (Phase 2+ docker exec) with argv lists.
 # B501: the Splunk client targets the localhost lab cert only, so TLS verify is off
 # by design; see src/purpleloop/splunk.py.
-skips = ["B404", "B603", "B501", "B105"]
+skips = ["B404", "B603", "B501"]
 
 [tool.mypy]
 python_version = "3.11"
 strict = true
 files = ["src"]
+
+[tool.coverage.run]
+branch = true
+source = ["src/purpleloop"]
 
 [tool.coverage.report]
 fail_under = 80
