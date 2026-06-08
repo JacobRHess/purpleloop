@@ -26,9 +26,26 @@ def test_linux_discovery_loads():
 
 def test_list_scenarios_finds_the_examples():
     ids = [s.id for s in list_scenarios(SCENARIOS)]
-    assert "linux-discovery" in ids
-    assert "dns-c2" in ids
-    assert "linux-persistence" in ids
+    for expected in (
+        "linux-discovery",
+        "dns-c2",
+        "linux-persistence",
+        "data-exfil",
+        "linux-privesc",
+        "linux-defense-evasion",
+    ):
+        assert expected in ids
+
+
+def test_every_scenario_loads_cleanly():
+    # Guards against a committed scenario.yaml that the model would reject.
+    scenarios = list_scenarios(SCENARIOS)
+    assert len(scenarios) >= 6
+    for scenario in scenarios:
+        assert scenario.techniques
+        for tech in scenario.techniques:
+            assert tech.detection.search.is_file()
+            assert tech.fixture.is_file()
 
 
 def test_dns_c2_is_a_network_scenario():
