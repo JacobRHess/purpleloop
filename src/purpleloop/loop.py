@@ -1,0 +1,99 @@
+"""Run a scenario through the loop and record what fired.
+
+Fixture mode is the backbone and what CI exercises: replay each technique's
+committed telemetry into Splunk, wait for it to be searchable, run the detection,
+and record whether it fired. Live mode (emulate the technique on the victim and
+capture real telemetry) shares the detect/report half and is wired in Phase 3.
+"""
+
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass
+from typing import Any
+
+from purpleloop.models import Domain, Expect, Scenario, Technique
+from purpleloop.splunk import SplunkClient
+
+# Which lab index a domain's telemetry lands in, and therefore where its detection
+# looks. A network detection that needs Suricata rather than Zeek will carry an
+# explicit index in Phase 3; for now the two domains map to one index each.
+_DOMAIN_INDEX: dict[Domain, str] = {Domain.HOST: "host", Domain.NETWORK: "zeek"}
+
+
+@dataclass(frozen=True, slots=True)
+class TechniqueResult:
+    attack: str
+    domain: Domain
+    detection: str
+    expect: Expect
+    hits: int
+
+    @property
+    def fired(self) -> bool:
+        return self.hits > 0
+
+    @property
+    def passed(self) -> bool:
+        return self.fired if self.expect is Expect.FIRES else not self.fired
+
+
+@dataclass(frozen=True, slots=True)
+class RunResult:
+    scenario_id: str
+    mode: str
+    results: tuple[TechniqueResult, ...]
+
+    @property
+    def passed(self) -> bool:
+        return all(r.passed for r in self.results)
+
+
+def _load_fixture(technique: Technique) -> list[dict[str, Any]]:
+    events: list[dict[str, Any]] = []
+    for line in technique.fixture.read_text(encoding="utf-8").splitlines():
+        stripped = line.strip()
+        if stripped:
+            events.append(json.loads(stripped))
+    return events
+
+
+def _evaluate(technique: Technique, client: SplunkClient) -> TechniqueResult:
+    rows = client.search(technique.detection.search.read_text(encoding="utf-8"))
+    return TechniqueResult(
+        attack=technique.attack,
+        domain=technique.domain,
+        detection=technique.detection.name,
+        expect=technique.detection.expect,
+        hits=len(rows),
+    )
+
+
+def run_fixture(scenario: Scenario, client: SplunkClient) -> RunResult:
+    ingested: dict[str, int] = {}
+    for technique in scenario.techniques:
+        index = _DOMAIN_INDEX[technique.domain]
+        events = _load_fixture(technique)
+        client.post_events(events, index=index)
+        ingested[index] = ingested.get(index, 0) + len(events)
+
+    for index, expected in ingested.items():
+        client.wait_for_count(index, expected)
+
+    results = tuple(_evaluate(technique, client) for technique in scenario.techniques)
+    return RunResult(scenario_id=scenario.id, mode="fixture", results=results)
+
+
+def run_live(scenario: Scenario, client: SplunkClient) -> RunResult:
+    raise NotImplementedError(
+        "live mode (Atomic Red Team emulation + capture) lands in Phase 3; "
+        "use --mode fixture for now"
+    )
+
+
+def run_scenario(scenario: Scenario, client: SplunkClient, mode: str) -> RunResult:
+    if mode == "fixture":
+        return run_fixture(scenario, client)
+    if mode == "live":
+        return run_live(scenario, client)
+    raise ValueError(f"unknown mode {mode!r}")

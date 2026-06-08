@@ -54,26 +54,30 @@ uv run pytest                      # offline: models, report, detection logic
 cd lab && docker compose up -d
 
 uv run purpleloop list             # scenarios and their ATT&CK techniques
-uv run purpleloop run --scenario linux-discovery --mode fixture
-uv run purpleloop run --scenario linux-discovery --mode live
-uv run purpleloop report --out coverage.html
+uv run purpleloop run --scenario linux-discovery --mode fixture \
+  --report coverage.html --layer coverage.json
+# live mode (emulate on the victim) lands in Phase 3
 ```
 
 ## Roadmap
 
-- **Phase 1 (here): foundation.** Repo, lab compose, orchestrator skeleton with the five
-  stages, the Splunk HEC/REST client, the scenario model, one scenario end to end in
-  fixture mode, CI that boots Splunk in Docker and validates.
-- **Phase 2: live loop.** Wire Atomic Red Team into the victim, capture host + network
-  telemetry from a real run, and prove a scenario in live mode.
-- **Phase 3: scenarios.** Full recon -> C2 -> exfil chains, not isolated techniques, with
-  detections on both the host and network side. Fold in the Flipper as a physical vector.
-- **Phase 4: coverage.** Combined host + network ATT&CK Navigator layer, gap reporting,
-  and a portfolio view of what the lab catches and what it misses.
+- **Phase 1: foundation.** Repo, lab compose, the scenario model, one scenario, the
+  `list` command, and the static CI gate. Done.
+- **Phase 2: the loop.** The Splunk HEC/REST client, a fixture-mode run that ingests the
+  telemetry, runs the detection, and records what fired, plus the coverage HTML and the
+  ATT&CK Navigator layer. Done; the Splunk-in-Docker validate job is the next step, once
+  a live Splunk run confirms the example end to end.
+- **Phase 3: live emulation.** Wire Atomic Red Team into the victim, capture real host +
+  network telemetry from a run, and prove a scenario in live mode. Add the Flipper as a
+  physical vector and build full recon -> C2 -> exfil chains.
+- **Phase 4: coverage at scale.** A combined host + network Navigator layer across all
+  scenarios, gap reporting, and a portfolio view of what the lab catches and misses.
 
 ## Status
 
-Phase 1, in progress. See `docs/ARCHITECTURE.md`.
+Phase 2: the loop runs end to end in fixture mode (ingest -> detect -> report), with a
+coverage page and a Navigator layer. Live emulation is Phase 3. See
+`docs/ARCHITECTURE.md`.
 
 ## License
 
