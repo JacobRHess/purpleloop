@@ -56,7 +56,7 @@ jobs:
             -p 8088:8088 -p 8089:8089 \
             -e SPLUNK_START_ARGS=--accept-license \
             -e SPLUNK_PASSWORD=changeme \
-            -v "$PWD/lab/splunk:/opt/splunk/etc/apps/purpleloop/local:ro" \
+            -v "$PWD/lab/splunk:/opt/splunk/etc/apps/purpleloop/local" \
             splunk/splunk:9.4.2
       - name: Wait for Splunk
         shell: bash
