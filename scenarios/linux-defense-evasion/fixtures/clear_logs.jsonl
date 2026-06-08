@@ -1,0 +1,3 @@
+{"_time": 1717803500, "sourcetype": "sysmon:linux", "host": "victim01", "EventID": 1, "User": "root", "Image": "/usr/bin/rm", "CommandLine": "/bin/sh -c rm -f /var/log/auth.log /var/log/syslog"}
+{"_time": 1717803505, "sourcetype": "sysmon:linux", "host": "victim01", "EventID": 1, "User": "root", "Image": "/usr/bin/sh", "CommandLine": "/bin/sh -c : > /var/log/wtmp"}
+{"_time": 1717803600, "sourcetype": "sysmon:linux", "host": "victim01", "EventID": 1, "User": "analyst", "Image": "/usr/bin/tail", "CommandLine": "tail -n 50 /var/log/syslog"}

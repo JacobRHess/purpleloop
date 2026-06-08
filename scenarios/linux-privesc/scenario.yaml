@@ -1,0 +1,12 @@
+# Privilege escalation via a setuid bit.
+id: linux-privesc
+title: Setuid privilege escalation
+techniques:
+  - attack: T1548.001            # Abuse Elevation Control Mechanism: Setuid and Setgid
+    atomic: "T1548.001-1"
+    domain: host
+    detection:
+      name: linux_setuid_bit_set
+      search: detections/setuid.spl
+      expect: fires
+    fixture: fixtures/setuid.jsonl

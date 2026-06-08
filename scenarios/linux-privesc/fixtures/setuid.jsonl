@@ -1,0 +1,3 @@
+{"_time": 1717803000, "sourcetype": "sysmon:linux", "host": "victim01", "EventID": 1, "User": "analyst", "Image": "/usr/bin/chmod", "CommandLine": "chmod u+s /tmp/rootbash"}
+{"_time": 1717803010, "sourcetype": "sysmon:linux", "host": "victim01", "EventID": 1, "User": "analyst", "Image": "/usr/bin/chmod", "CommandLine": "chmod 4755 /usr/local/bin/helper"}
+{"_time": 1717803100, "sourcetype": "sysmon:linux", "host": "victim01", "EventID": 1, "User": "analyst", "Image": "/usr/bin/chmod", "CommandLine": "chmod 644 /home/analyst/notes.txt"}

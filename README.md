@@ -78,8 +78,9 @@ uv run purpleloop coverage --mode fixture \
 ## Status
 
 The loop is built and unit-tested end to end in fixture mode (Splunk and subprocess
-faked), across four scenarios spanning discovery, persistence, C2, and exfiltration, and
-it renders both a per-run and a combined lab-wide coverage page
+faked), across six scenarios spanning discovery, persistence, privilege escalation,
+defense evasion, C2, and exfiltration, and it renders both a per-run and a combined
+lab-wide coverage page
 and a Navigator layer. It has not been run against a live Splunk yet; that run, and the
 CI `validate` job that automates it, is the next step. Phase 3 (live emulation) is wired
 but needs the lab and victim provisioned. See `docs/ARCHITECTURE.md`.

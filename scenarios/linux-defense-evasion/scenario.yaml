@@ -1,0 +1,12 @@
+# Defense evasion: clearing the Linux logs that would record the intrusion.
+id: linux-defense-evasion
+title: Clearing Linux logs
+techniques:
+  - attack: T1070.002            # Indicator Removal: Clear Linux or Mac System Logs
+    atomic: "T1070.002-1"
+    domain: host
+    detection:
+      name: linux_log_clearing
+      search: detections/clear_logs.spl
+      expect: fires
+    fixture: fixtures/clear_logs.jsonl
