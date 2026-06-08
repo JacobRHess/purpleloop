@@ -55,7 +55,7 @@ jobs:
           docker run -d --name splunk \
             -p 8088:8088 -p 8089:8089 \
             -e SPLUNK_START_ARGS=--accept-license \
-            -e SPLUNK_PASSWORD=changeme \
+            -e SPLUNK_PASSWORD=Purpleloop_dev_2026 \
             -v "$PWD/lab/splunk:/opt/splunk/etc/apps/purpleloop/local" \
             splunk/splunk:9.4.2
       - name: Wait for Splunk
@@ -73,7 +73,10 @@ jobs:
           docker logs splunk 2>&1 | tail -n 150
           exit 1
       - name: Replay every scenario and assert coverage
-        run: uv run purpleloop coverage --mode fixture --report coverage.html --layer coverage.json
+        run: |
+          uv run purpleloop coverage --mode fixture \
+            --splunk-password Purpleloop_dev_2026 \
+            --report coverage.html --layer coverage.json
       - name: Upload the coverage report
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
