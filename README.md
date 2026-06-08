@@ -55,6 +55,8 @@ cd lab && docker compose up -d
 uv run purpleloop list             # scenarios and their ATT&CK techniques
 uv run purpleloop run --scenario linux-discovery --mode fixture \
   --report coverage.html --layer coverage.json
+uv run purpleloop coverage --mode fixture \
+  --report overview.html --layer overview.json   # every scenario, one combined view
 # live mode (emulate on the victim) lands in Phase 3
 ```
 
@@ -76,8 +78,8 @@ uv run purpleloop run --scenario linux-discovery --mode fixture \
 ## Status
 
 The loop is built and unit-tested end to end in fixture mode (Splunk and subprocess
-faked), across three scenarios (host discovery, host persistence, network C2), and it
-renders a coverage page
+faked), across four scenarios spanning discovery, persistence, C2, and exfiltration, and
+it renders both a per-run and a combined lab-wide coverage page
 and a Navigator layer. It has not been run against a live Splunk yet; that run, and the
 CI `validate` job that automates it, is the next step. Phase 3 (live emulation) is wired
 but needs the lab and victim provisioned. See `docs/ARCHITECTURE.md`.

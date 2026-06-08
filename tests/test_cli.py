@@ -63,3 +63,34 @@ def test_run_writes_report_and_layer(tmp_path, monkeypatch):
     assert code == 0
     assert report.exists()
     assert layer.exists()
+
+
+def test_coverage_writes_combined_view(tmp_path, monkeypatch):
+    from purpleloop.loop import RunResult, TechniqueResult
+    from purpleloop.models import Domain, Expect
+
+    class FakeClient:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        def wait_ready(self, *args, **kwargs):
+            return None
+
+    monkeypatch.setattr(cli, "SplunkClient", FakeClient)
+    monkeypatch.setattr(cli, "SplunkConfig", lambda **kwargs: None)
+    monkeypatch.setattr(
+        cli,
+        "run_scenario",
+        lambda scenario, client, mode: RunResult(
+            scenario.id,
+            mode,
+            (TechniqueResult("T1000", Domain.HOST, "d", Expect.FIRES, hits=1),),
+        ),
+    )
+
+    report = tmp_path / "overview.html"
+    layer = tmp_path / "overview.json"
+    code = cli.main(["coverage", "--report", str(report), "--layer", str(layer)])
+    assert code == 0
+    assert report.exists()
+    assert layer.exists()

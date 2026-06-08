@@ -100,3 +100,76 @@ def navigator_layer(run: RunResult) -> str:
         "gradient": {"colors": ["#f85149", "#3fb950"], "minValue": 0, "maxValue": 100},
     }
     return json.dumps(layer, indent=2)
+
+
+def render_overview(runs: list[RunResult]) -> str:
+    """A lab-wide coverage page summarising every scenario in one view."""
+    results = [r for run in runs for r in run.results]
+    passed = sum(1 for r in results if r.passed)
+    fired = sum(1 for r in results if r.fired)
+    rows = "\n".join(
+        "<tr>"
+        f"<td>{html.escape(run.scenario_id)}</td>"
+        f'<td class="eng">{html.escape(run.mode)}</td>'
+        f"<td>{sum(1 for r in run.results if r.passed)}/{len(run.results)}</td>"
+        f"<td>{', '.join(html.escape(r.attack) for r in run.results)}</td>"
+        "</tr>"
+        for run in runs
+    )
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>purpleloop lab coverage</title>
+<style>{_CSS}</style>
+</head>
+<body>
+<div class="wrap">
+<h1>purpleloop lab coverage</h1>
+<p class="sub">Every scenario, emulated or replayed, then detected against the telemetry
+it produced.</p>
+<div class="summary">
+<div><b>{len(runs)}</b>scenarios</div>
+<div><b>{len(results)}</b>techniques</div>
+<div><b style="color:var(--pass)">{passed}</b>as expected</div>
+<div><b style="color:var(--fail)">{len(results) - passed}</b>gaps</div>
+<div><b style="color:var(--accent)">{fired}</b>detections fired</div>
+</div>
+<table>
+<tr><th>Scenario</th><th>Mode</th><th>Result</th><th>Techniques</th></tr>
+{rows}
+</table>
+</div>
+</body>
+</html>
+"""
+
+
+def navigator_layer_combined(runs: list[RunResult]) -> str:
+    """One ATT&CK Navigator layer across every scenario: a technique is covered if any
+    scenario's detection caught it as expected."""
+    covered: dict[str, bool] = {}
+    detail: dict[str, list[str]] = {}
+    for run in runs:
+        for result in run.results:
+            covered[result.attack] = covered.get(result.attack, False) or result.passed
+            detail.setdefault(result.attack, []).append(f"{run.scenario_id}:{result.detection}")
+    techniques: list[dict[str, Any]] = [
+        {
+            "techniqueID": tid,
+            "score": 100 if ok else 0,
+            "comment": "; ".join(detail[tid]),
+            "enabled": True,
+        }
+        for tid, ok in sorted(covered.items())
+    ]
+    layer: dict[str, Any] = {
+        "name": "purpleloop: lab coverage",
+        "versions": {"layer": "4.5", "navigator": "4.9.1", "attack": "15"},
+        "domain": "enterprise-attack",
+        "description": "Combined coverage across all purpleloop scenarios",
+        "techniques": techniques,
+        "gradient": {"colors": ["#f85149", "#3fb950"], "minValue": 0, "maxValue": 100},
+    }
+    return json.dumps(layer, indent=2)

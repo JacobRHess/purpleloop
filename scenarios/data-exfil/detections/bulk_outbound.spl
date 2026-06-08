@@ -1,0 +1,3 @@
+index=zeek sourcetype="zeek:json" orig_bytes=*
+| stats sum(orig_bytes) as bytes_out dc(uid) as flows by src_ip, dest_ip
+| where bytes_out >= 10000000

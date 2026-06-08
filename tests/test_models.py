@@ -37,6 +37,12 @@ def test_dns_c2_is_a_network_scenario():
     assert scenario.techniques[0].attack == "T1071.004"
 
 
+def test_data_exfil_loads():
+    scenario = load_scenario(SCENARIOS, "data-exfil")
+    assert scenario.techniques[0].domain is Domain.NETWORK
+    assert scenario.techniques[0].attack == "T1048.003"
+
+
 def _write(tmp_path: Path, body: str) -> Path:
     scenario_dir = tmp_path / "scenarios" / "x"
     scenario_dir.mkdir(parents=True)

@@ -13,7 +13,12 @@ from pathlib import Path
 
 from purpleloop.loop import RunResult, run_scenario
 from purpleloop.models import ScenarioError, list_scenarios, load_scenario
-from purpleloop.report import navigator_layer, render_html
+from purpleloop.report import (
+    navigator_layer,
+    navigator_layer_combined,
+    render_html,
+    render_overview,
+)
 from purpleloop.splunk import SplunkClient, SplunkConfig, SplunkError
 
 
@@ -60,6 +65,23 @@ def _cmd_run(args: argparse.Namespace) -> int:
     return 0 if run.passed else 1
 
 
+def _cmd_coverage(args: argparse.Namespace) -> int:
+    scenarios = list_scenarios(_scenarios_root())
+    client = SplunkClient(SplunkConfig(password=args.splunk_password))
+    client.wait_ready()
+    runs = [run_scenario(scenario, client, args.mode) for scenario in scenarios]
+    for run in runs:
+        passed = sum(1 for r in run.results if r.passed)
+        print(f"{run.scenario_id:<22} {passed}/{len(run.results)} techniques as expected")
+    if args.report is not None:
+        args.report.write_text(render_overview(runs), encoding="utf-8")
+        print(f"wrote {args.report}")
+    if args.layer is not None:
+        args.layer.write_text(navigator_layer_combined(runs), encoding="utf-8")
+        print(f"wrote {args.layer}")
+    return 0 if all(run.passed for run in runs) else 1
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="purpleloop")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -70,11 +92,18 @@ def main(argv: list[str] | None = None) -> int:
     run.add_argument("--report", type=Path, help="write the coverage HTML here")
     run.add_argument("--layer", type=Path, help="write the ATT&CK Navigator layer here")
     run.add_argument("--splunk-password", default="changeme")
+    cov = sub.add_parser("coverage", help="run every scenario and write a combined view")
+    cov.add_argument("--mode", choices=["fixture", "live"], default="fixture")
+    cov.add_argument("--report", type=Path, help="write the combined coverage HTML here")
+    cov.add_argument("--layer", type=Path, help="write the combined Navigator layer here")
+    cov.add_argument("--splunk-password", default="changeme")
 
     args = parser.parse_args(argv)
     try:
         if args.command == "list":
             return _cmd_list()
+        if args.command == "coverage":
+            return _cmd_coverage(args)
         return _cmd_run(args)
     except ScenarioError as exc:
         print(f"scenario error: {exc}", file=sys.stderr)
