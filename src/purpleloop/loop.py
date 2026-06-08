@@ -78,14 +78,20 @@ def _evaluate(
 
 def run_fixture(scenario: Scenario, client: SplunkClient) -> RunResult:
     ingested: dict[str, int] = {}
+    baseline: dict[str, int] = {}
     for technique in scenario.techniques:
         index = _index_for(technique)
+        # Record the index's current size before adding to it, so the wait below waits
+        # for THIS run's events to be searchable rather than being satisfied by events a
+        # previous scenario left in the same index.
+        if index not in baseline:
+            baseline[index] = client.count(index)
         events = _load_fixture(technique)
         client.post_events(events, index=index)
         ingested[index] = ingested.get(index, 0) + len(events)
 
-    for index, expected in ingested.items():
-        client.wait_for_count(index, expected)
+    for index, added in ingested.items():
+        client.wait_for_count(index, baseline[index] + added)
 
     results = tuple(_evaluate(technique, client) for technique in scenario.techniques)
     return RunResult(scenario_id=scenario.id, mode="fixture", results=results)
