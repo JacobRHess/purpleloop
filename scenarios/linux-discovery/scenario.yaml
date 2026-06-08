@@ -1,0 +1,13 @@
+# A scenario names ATT&CK techniques; the orchestrator runs each through the loop and
+# records whether its detection fired. See docs/ARCHITECTURE.md for the format.
+id: linux-discovery
+title: Linux host and account discovery
+techniques:
+  - attack: T1087.001            # Account Discovery: Local Account
+    atomic: "T1087.001-1"        # Atomic Red Team test id (used in live mode)
+    domain: host
+    detection:
+      name: linux_local_account_enumeration
+      search: detections/local_account_enum.spl
+      expect: fires
+    fixture: fixtures/local_account_enum.jsonl

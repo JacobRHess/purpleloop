@@ -1,0 +1,38 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Offline gate: lint, types, security, and the model/report unit tests. No Splunk.
+  static:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+      - uses: astral-sh/setup-uv@caf0cab7a618c569241d31dcd442f54681755d39 # v3
+      - run: uv sync --extra dev --frozen
+      - name: Lint
+        shell: bash
+        run: |
+          set -euo pipefail
+          uv run ruff check .
+          uv run ruff format --check .
+      - name: Type-check
+        run: uv run mypy
+      - name: Security scan
+        run: uv run bandit -c pyproject.toml -q -r src
+      - name: Tests
+        run: uv run pytest -q
+
+  # Phase 2: a `validate` job will boot Splunk in Docker, replay each scenario's
+  # fixture over HEC, run the detections, and assert each fires or stays silent,
+  # mirroring the splunk-bots-hunts validate job.

@@ -1,0 +1,3 @@
+{"_time": 1717800000, "sourcetype": "sysmon:linux", "host": "victim01", "EventID": 1, "User": "analyst", "Image": "/usr/bin/cat", "CommandLine": "cat /etc/passwd"}
+{"_time": 1717800002, "sourcetype": "sysmon:linux", "host": "victim01", "EventID": 1, "User": "analyst", "Image": "/usr/bin/getent", "CommandLine": "getent passwd"}
+{"_time": 1717800050, "sourcetype": "sysmon:linux", "host": "victim01", "EventID": 1, "User": "analyst", "Image": "/usr/bin/ls", "CommandLine": "ls -la /home"}

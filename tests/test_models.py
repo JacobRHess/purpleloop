@@ -1,0 +1,79 @@
+"""Scenario model contract. No Splunk, no Docker, runs anywhere."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+
+from purpleloop.models import Domain, Expect, ScenarioError, list_scenarios, load_scenario
+
+ROOT = Path(__file__).resolve().parents[1]
+SCENARIOS = ROOT / "scenarios"
+
+
+def test_linux_discovery_loads():
+    scenario = load_scenario(SCENARIOS, "linux-discovery")
+    assert scenario.id == "linux-discovery"
+    assert scenario.techniques
+    tech = scenario.techniques[0]
+    assert tech.attack == "T1087.001"
+    assert tech.domain is Domain.HOST
+    assert tech.detection.expect is Expect.FIRES
+    assert tech.detection.search.is_file()
+    assert tech.fixture.is_file()
+
+
+def test_list_scenarios_finds_the_example():
+    assert "linux-discovery" in [s.id for s in list_scenarios(SCENARIOS)]
+
+
+def _write(tmp_path: Path, body: str) -> Path:
+    scenario_dir = tmp_path / "scenarios" / "x"
+    scenario_dir.mkdir(parents=True)
+    (scenario_dir / "scenario.yaml").write_text(body, encoding="utf-8")
+    return tmp_path / "scenarios"
+
+
+_BASE = (
+    "id: x\ntitle: x\ntechniques:\n  - attack: {attack}\n    domain: {domain}\n"
+    "    detection:\n      name: d\n      search: {search}\n      expect: fires\n"
+    "    fixture: {fixture}\n"
+)
+
+
+def test_missing_scenario_is_clear(tmp_path):
+    (tmp_path / "scenarios").mkdir()
+    with pytest.raises(ScenarioError, match="scenario not found"):
+        load_scenario(tmp_path / "scenarios", "nope")
+
+
+def test_bad_attack_id_rejected(tmp_path):
+    root = _write(
+        tmp_path, _BASE.format(attack="T123", domain="host", search="d.spl", fixture="f.jsonl")
+    )
+    with pytest.raises(ScenarioError, match="not a valid ATT&CK"):
+        load_scenario(root, "x")
+
+
+def test_bad_domain_rejected(tmp_path):
+    root = _write(
+        tmp_path,
+        _BASE.format(attack="T1087.001", domain="cloud", search="d.spl", fixture="f.jsonl"),
+    )
+    with pytest.raises(ScenarioError, match="host"):
+        load_scenario(root, "x")
+
+
+def test_path_traversal_rejected(tmp_path):
+    root = _write(
+        tmp_path,
+        _BASE.format(
+            attack="T1087.001",
+            domain="host",
+            search="../../../../etc/hosts",
+            fixture="../../../../etc/hosts",
+        ),
+    )
+    with pytest.raises(ScenarioError, match="outside the repository"):
+        load_scenario(root, "x")

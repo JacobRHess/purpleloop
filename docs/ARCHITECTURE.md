@@ -1,0 +1,112 @@
+# Architecture
+
+The repository is organised around one loop. A scenario names ATT&CK techniques; the
+orchestrator runs each one through five stages and records, per technique and per
+telemetry domain (host, network), whether a detection fired.
+
+```
+            scenarios/<id>/scenario.yaml
+                       |
+                       |  load_scenario()
+                       v
+                  Scenario[Technique]
+                       |
+        live mode      |          fixture mode
+   emulate on victim   |     replay committed telemetry
+   + capture sensors   |     into Splunk over HEC
+                       v
+              Splunk (indexes: host, zeek, suricata)
+                       |
+                       |  run each Technique's detection search (REST)
+                       v
+                 RunResult[TechniqueResult]
+                       |
+                       |  render()
+                       v
+        coverage.html  +  attack-navigator-layer.json
+```
+
+A "detection fired" is the only signal the loop trusts: the detection's saved search,
+run over the run's time window, returned at least one result. Whether the telemetry was
+captured live or replayed from a fixture does not change how it is judged.
+
+## The five stages
+
+1. **emulate** (live only) runs a technique's Atomic Red Team test inside the victim
+   container (`docker exec`). Fixture mode skips this.
+2. **collect** (live only) marks the run window and lets the sensors flush. Zeek,
+   Suricata and Sysmon-for-Linux already stream into Splunk via monitor inputs, so this
+   stage is mostly a barrier plus a host-log pull where a monitor input is not enough.
+3. **ingest** posts telemetry to Splunk over HEC. Live mode uses it for host logs that
+   are not file-monitored; fixture mode uses it for everything, replaying the committed
+   JSONL into a scratch index.
+4. **detect** runs each technique's Splunk search over the run window via the REST API
+   and records the hit count.
+5. **report** turns the per-technique results into a coverage page and an ATT&CK
+   Navigator layer, scored by host and network coverage.
+
+## Components
+
+| Path | Role |
+|------|------|
+| `src/purpleloop/models.py` | Typed scenario model loaded from YAML: `Scenario`, `Technique`, `Detection`, `Fixture`. Validates ATT&CK ids and that every path stays in the repo. |
+| `src/purpleloop/splunk.py` | `SplunkClient`: HEC event posting and REST search, no SDK. Adapted from the bots-hunts harness pattern. |
+| `src/purpleloop/emulate.py` | Runs an Atomic Red Team test in the victim container; returns the command(s) executed and the run window. |
+| `src/purpleloop/loop.py` | Orchestrates a scenario run across the five stages in either mode; returns a `RunResult`. |
+| `src/purpleloop/report.py` | Renders the coverage HTML and the Navigator layer from a `RunResult`. |
+| `src/purpleloop/cli.py` | `purpleloop list | run | report`. |
+| `lab/docker-compose.yml` | Splunk + Zeek + Suricata + Linux victim. |
+| `lab/splunk/` | indexes, HEC and monitor inputs, CIM-ish field extractions. |
+| `scenarios/<id>/` | `scenario.yaml`, detection searches, and a telemetry `fixture.jsonl`. |
+
+## Scenario format
+
+```yaml
+# scenarios/linux-discovery/scenario.yaml
+id: linux-discovery
+title: Linux host and account discovery
+techniques:
+  - attack: T1087.001            # Account Discovery: Local Account
+    atomic: "T1087.001-1"        # Atomic Red Team test id (live mode)
+    domain: host                 # host | network
+    detection:
+      name: linux_local_account_enumeration
+      search: detections/local_account_enum.spl
+      expect: fires              # fires | silent
+    fixture: fixtures/local_account_enum.jsonl
+```
+
+The model treats this as untrusted input: ATT&CK ids are format-checked, every
+referenced path is resolved and required to live inside the repo, and `domain`/`expect`
+are closed enums. This is the same posture as the `flipperdetect` manifest loader.
+
+## Reuse, not reinvention
+
+This project deliberately stands on the existing portfolio rather than rebuilding it:
+
+- The **Splunk-in-Docker + HEC ingestion + REST search-and-assert** pattern is lifted
+  from `splunk-bots-hunts` (`harness/ingest_fixtures.py`, `run_detections.py`,
+  `docker/compose.yml`).
+- The **Zeek + Suricata sensor lab** and the per-case detection structure come from
+  `detlab` (`lab/docker-compose.yml`, `cases/*/detection/`).
+- The **fixture-origin discipline** (a replay proves the logic, a real capture proves it
+  survives contact) is the `flipperdetect` idea applied to telemetry.
+- Network detections themselves can be pulled from `detlab` and `netdetect`; host
+  detections from `splunk-bots-hunts`.
+
+## CI
+
+Two jobs, mirroring the established pattern. A **static** job runs ruff, mypy, and the
+offline tests (model loading, report rendering, detection-search assembly). A
+**validate** job boots Splunk in Docker, replays each scenario's fixture over HEC, runs
+the detections, and asserts each one fires or stays silent as the scenario declares.
+Live emulation is not run in CI; it is the operator's loop.
+
+## Why Linux-first
+
+A real Windows victim gives the richest host telemetry, but it costs RAM, a licence, and
+fiddly orchestration. Starting Linux-only keeps the entire lab in Docker and reproducible
+by anyone who clones it, which matters more for a portfolio than Windows coverage on day
+one. Sysmon-for-Linux plus auditd still produce process, network and file host events to
+detect on. A Windows victim is a Phase 2+ addition behind the same orchestrator, since the
+loop only cares that telemetry lands in Splunk.

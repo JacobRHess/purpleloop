@@ -1,0 +1,45 @@
+# purpleloop lab: Splunk + Zeek + Suricata + a Linux victim.
+#   cd lab && LAB_IFACE=<iface> docker compose up -d
+#   Splunk UI: http://localhost:8000  (admin / ${SPLUNK_PASSWORD:-changeme})
+# Sensors write JSON into ./data, which Splunk monitors via inputs.conf. Host
+# telemetry from the victim (Sysmon-for-Linux + auditd) is wired up in Phase 2.
+services:
+  splunk:
+    image: splunk/splunk:9.4.2
+    container_name: pl-splunk
+    environment:
+      SPLUNK_START_ARGS: "--accept-license"
+      SPLUNK_PASSWORD: "${SPLUNK_PASSWORD:-changeme}"
+      SPLUNK_HEC_TOKEN: "00000000-0000-0000-0000-000000000000"
+    ports:
+      - "8000:8000"   # web
+      - "8088:8088"   # HEC
+      - "8089:8089"   # management / REST
+    volumes:
+      - ./splunk/indexes.conf:/opt/splunk/etc/system/local/indexes.conf:ro
+      - ./splunk/inputs.conf:/opt/splunk/etc/system/local/inputs.conf:ro
+      - ./data:/lab/data:ro
+
+  zeek:
+    image: zeek/zeek:7.0
+    container_name: pl-zeek
+    network_mode: host
+    command: ["zeek", "-i", "${LAB_IFACE:-eth0}", "LogAscii::use_json=T"]
+    volumes:
+      - ./data/zeek:/zeek-logs
+    working_dir: /zeek-logs
+
+  suricata:
+    image: jasonish/suricata:latest
+    container_name: pl-suricata
+    network_mode: host
+    command: ["-i", "${LAB_IFACE:-eth0}"]
+    volumes:
+      - ./data/suricata:/var/log/suricata
+
+  victim:
+    image: ubuntu:24.04
+    container_name: pl-victim
+    command: ["sleep", "infinity"]
+    cap_add:
+      - SYS_PTRACE   # Phase 2: Sysmon-for-Linux + auditd, forwarding host events to Splunk

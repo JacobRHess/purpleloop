@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+dist/
+build/
+.coverage
+htmlcov/
+coverage.html
+
+# lab runtime data (sensor output, Splunk volumes)
+lab/data/
+lab/splunk/var/

@@ -1,0 +1,2 @@
+# Normalise text to LF so config/conf files behave the same on Linux and Windows.
+* text=auto eol=lf
