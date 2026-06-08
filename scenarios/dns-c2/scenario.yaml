@@ -1,0 +1,13 @@
+# A network-domain scenario: telemetry lands in the zeek index and the detection runs
+# there. See docs/ARCHITECTURE.md.
+id: dns-c2
+title: DNS command-and-control beacon
+techniques:
+  - attack: T1071.004            # Application Layer Protocol: DNS
+    atomic: "T1071.004-1"        # Atomic Red Team test id (used in live mode)
+    domain: network
+    detection:
+      name: dns_long_query_beacon
+      search: detections/dns_long_query.spl
+      expect: fires
+    fixture: fixtures/dns_long_query.jsonl

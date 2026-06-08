@@ -66,7 +66,15 @@ def test_unknown_mode_rejected():
         run_scenario(scenario, FakeClient(rows=[]), "bogus")  # type: ignore[arg-type]
 
 
-def test_live_mode_not_yet_implemented():
+def test_run_live_emulates_then_detects(monkeypatch):
+    from purpleloop import loop as loop_mod
+    from purpleloop.emulate import RunWindow
+
+    monkeypatch.setattr(
+        loop_mod, "emulate", lambda technique, container="pl-victim": RunWindow(1.0, 2.0)
+    )
     scenario = load_scenario(SCENARIOS, "linux-discovery")
-    with pytest.raises(NotImplementedError):
-        run_scenario(scenario, FakeClient(rows=[]), "live")  # type: ignore[arg-type]
+    run = loop_mod.run_live(scenario, FakeClient(rows=[{"x": "1"}]), settle=0.0)  # type: ignore[arg-type]
+    assert run.mode == "live"
+    assert run.results[0].fired
+    assert run.passed

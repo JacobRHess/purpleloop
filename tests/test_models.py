@@ -24,8 +24,16 @@ def test_linux_discovery_loads():
     assert tech.fixture.is_file()
 
 
-def test_list_scenarios_finds_the_example():
-    assert "linux-discovery" in [s.id for s in list_scenarios(SCENARIOS)]
+def test_list_scenarios_finds_the_examples():
+    ids = [s.id for s in list_scenarios(SCENARIOS)]
+    assert "linux-discovery" in ids
+    assert "dns-c2" in ids
+
+
+def test_dns_c2_is_a_network_scenario():
+    scenario = load_scenario(SCENARIOS, "dns-c2")
+    assert scenario.techniques[0].domain is Domain.NETWORK
+    assert scenario.techniques[0].attack == "T1071.004"
 
 
 def _write(tmp_path: Path, body: str) -> Path:

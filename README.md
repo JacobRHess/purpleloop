@@ -67,16 +67,19 @@ uv run purpleloop run --scenario linux-discovery --mode fixture \
   telemetry, runs the detection, and records what fired, plus the coverage HTML and the
   ATT&CK Navigator layer. Done; the Splunk-in-Docker validate job is the next step, once
   a live Splunk run confirms the example end to end.
-- **Phase 3: live emulation.** Wire Atomic Red Team into the victim, capture real host +
-  network telemetry from a run, and prove a scenario in live mode. Add the Flipper as a
-  physical vector and build full recon -> C2 -> exfil chains.
+- **Phase 3: live emulation (in progress).** The `emulate` primitive (Invoke-AtomicTest
+  over `docker exec`) and `run_live` (emulate -> windowed detect) are in. What remains is
+  provisioning the victim with the atomics and Sysmon-for-Linux, proving a scenario live,
+  adding the Flipper as a physical vector, and building full recon -> C2 -> exfil chains.
 - **Phase 4: coverage at scale.** A combined host + network Navigator layer across all
   scenarios, gap reporting, and a portfolio view of what the lab catches and misses.
 
 ## Status
 
-Phase 2: the loop runs end to end in fixture mode (ingest -> detect -> report), with a
-coverage page and a Navigator layer. Live emulation is Phase 3. See
+Phase 2 is complete: the loop runs end to end in fixture mode (ingest -> detect ->
+report), with a coverage page and a Navigator layer, across two scenarios (a host and a
+network one). Phase 3 has started: the emulation primitive and `run_live` are wired;
+running it for real needs the lab up and the victim provisioned. See
 `docs/ARCHITECTURE.md`.
 
 ## License
