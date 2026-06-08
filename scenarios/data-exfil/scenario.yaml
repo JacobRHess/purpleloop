@@ -1,0 +1,12 @@
+# The exfiltration end of the chain: a large outbound transfer to one destination.
+id: data-exfil
+title: Bulk data exfiltration over the network
+techniques:
+  - attack: T1048.003            # Exfiltration Over Unencrypted Non-C2 Protocol
+    atomic: "T1048.003-1"        # Atomic Red Team test id (used in live mode)
+    domain: network
+    detection:
+      name: bulk_outbound_transfer
+      search: detections/bulk_outbound.spl
+      expect: fires
+    fixture: fixtures/bulk_outbound.jsonl

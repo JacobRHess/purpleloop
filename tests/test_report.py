@@ -6,7 +6,12 @@ import json
 
 from purpleloop.loop import RunResult, TechniqueResult
 from purpleloop.models import Domain, Expect
-from purpleloop.report import navigator_layer, render_html
+from purpleloop.report import (
+    navigator_layer,
+    navigator_layer_combined,
+    render_html,
+    render_overview,
+)
 
 
 def _run() -> RunResult:
@@ -39,3 +44,38 @@ def test_navigator_layer_scores_coverage():
     scores = {t["techniqueID"]: t["score"] for t in layer["techniques"]}
     assert scores["T1087.001"] == 100  # passed
     assert scores["T1071.001"] == 0  # gap
+
+
+def _two_runs() -> list[RunResult]:
+    return [
+        RunResult(
+            "a",
+            "fixture",
+            (TechniqueResult("T1087.001", Domain.HOST, "d", Expect.FIRES, hits=1),),
+        ),
+        RunResult(
+            "b",
+            "fixture",
+            (
+                TechniqueResult("T1087.001", Domain.HOST, "d2", Expect.FIRES, hits=0),
+                TechniqueResult("T1071.004", Domain.NETWORK, "dns", Expect.FIRES, hits=2),
+            ),
+        ),
+    ]
+
+
+def test_render_overview_lists_every_scenario():
+    out = render_overview(_two_runs())
+    assert out.startswith("<!doctype html>")
+    assert "lab coverage" in out
+    assert "T1071.004" in out
+    assert "<script" not in out
+
+
+def test_navigator_layer_combined_dedupes_and_scores():
+    layer = json.loads(navigator_layer_combined(_two_runs()))
+    ids = [t["techniqueID"] for t in layer["techniques"]]
+    assert ids.count("T1087.001") == 1  # deduped across the two runs
+    scores = {t["techniqueID"]: t["score"] for t in layer["techniques"]}
+    assert scores["T1087.001"] == 100  # passed in run a, so covered overall
+    assert scores["T1071.004"] == 100

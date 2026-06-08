@@ -1,0 +1,3 @@
+{"_time": 1717802000, "sourcetype": "zeek:json", "uid": "Cflow001", "id.orig_h": "10.0.0.5", "id.resp_h": "203.0.113.50", "orig_bytes": 6500000, "resp_bytes": 1200, "proto": "tcp", "service": "http"}
+{"_time": 1717802030, "sourcetype": "zeek:json", "uid": "Cflow002", "id.orig_h": "10.0.0.5", "id.resp_h": "203.0.113.50", "orig_bytes": 5200000, "resp_bytes": 900, "proto": "tcp", "service": "http"}
+{"_time": 1717802400, "sourcetype": "zeek:json", "uid": "Cflow003", "id.orig_h": "10.0.0.9", "id.resp_h": "93.184.216.34", "orig_bytes": 4200, "resp_bytes": 81000, "proto": "tcp", "service": "ssl"}
