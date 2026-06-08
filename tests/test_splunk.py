@@ -100,3 +100,13 @@ def test_wait_for_count_returns_when_reached():
 def test_wait_for_count_times_out_quietly():
     client, _ = _client(FakeResp(payload={"results": [{"count": "0"}]}))
     client.wait_for_count("host", expected=5, timeout=0.05, poll=0.01)
+
+
+def test_wait_for_window_returns_when_present():
+    client, _ = _client(FakeResp(payload={"results": [{"count": "1"}]}))
+    client.wait_for_window("zeek", "1", "2", timeout=1.0, poll=0.01)
+
+
+def test_wait_for_window_times_out_quietly():
+    client, _ = _client(FakeResp(payload={"results": [{"count": "0"}]}))
+    client.wait_for_window("zeek", "1", "2", timeout=0.05, poll=0.01)

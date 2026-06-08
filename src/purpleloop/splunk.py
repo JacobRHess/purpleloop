@@ -118,8 +118,8 @@ class SplunkClient:
         rows = payload.get("results", []) if isinstance(payload, dict) else []
         return [row for row in rows if isinstance(row, dict)]
 
-    def count(self, index: str) -> int:
-        rows = self.search(f"| tstats count where index={index}")
+    def count(self, index: str, earliest: str = "-10y", latest: str = "now") -> int:
+        rows = self.search(f"| tstats count where index={index}", earliest, latest)
         if not rows:
             return 0
         try:
@@ -140,5 +140,21 @@ class SplunkClient:
         deadline = time.monotonic() + timeout
         while time.monotonic() < deadline:
             if self.count(index) >= expected:
+                return
+            time.sleep(poll)
+
+    def wait_for_window(
+        self, index: str, earliest: str, latest: str, timeout: float = 30.0, poll: float = 2.0
+    ) -> None:
+        """Wait until any event lands in `index` within [earliest, latest].
+
+        The barrier a live run uses after emulation: the sensors stream into Splunk
+        during the attack, and this confirms the window's telemetry is searchable before
+        the detection runs, instead of guessing with a fixed sleep. Returns quietly on
+        timeout, like wait_for_count.
+        """
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            if self.count(index, earliest, latest) >= 1:
                 return
             time.sleep(poll)

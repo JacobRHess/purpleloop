@@ -28,6 +28,7 @@ def test_list_scenarios_finds_the_examples():
     ids = [s.id for s in list_scenarios(SCENARIOS)]
     assert "linux-discovery" in ids
     assert "dns-c2" in ids
+    assert "linux-persistence" in ids
 
 
 def test_dns_c2_is_a_network_scenario():

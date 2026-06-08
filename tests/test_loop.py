@@ -30,6 +30,12 @@ class FakeClient:
     def wait_for_count(self, index: str, expected: int, *args: object, **kwargs: object) -> None:
         return None
 
+    def count(self, index: str, *args: object, **kwargs: object) -> int:
+        return len(self._rows)
+
+    def wait_for_window(self, index: str, *args: object, **kwargs: object) -> None:
+        return None
+
 
 def test_run_fixture_detection_fires():
     scenario = load_scenario(SCENARIOS, "linux-discovery")

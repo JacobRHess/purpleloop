@@ -9,7 +9,6 @@ capture real telemetry) shares the detect/report half and is wired in Phase 3.
 from __future__ import annotations
 
 import json
-import time
 from dataclasses import dataclass
 from typing import Any
 
@@ -93,24 +92,21 @@ def run_fixture(scenario: Scenario, client: SplunkClient) -> RunResult:
 
 
 def run_live(
-    scenario: Scenario, client: SplunkClient, container: str = "pl-victim", settle: float = 10.0
+    scenario: Scenario, client: SplunkClient, container: str = "pl-victim", settle: float = 30.0
 ) -> RunResult:
     """Emulate each technique on the victim and detect against the telemetry it
-    produced. The sensors stream into Splunk during the run; the detect search is
-    scoped to each technique's emulation window. Requires the lab up and the victim
-    provisioned (Phase 3 infra)."""
+    produced. The sensors stream into Splunk during the run; after emulation the loop
+    waits (up to `settle`) for the window's telemetry to be searchable, then runs the
+    detection scoped to that window. Requires the lab up and the victim provisioned
+    (Phase 3 infra)."""
     results: list[TechniqueResult] = []
     for technique in scenario.techniques:
+        index = _index_for(technique)
         window = emulate(technique, container=container)
-        time.sleep(settle)  # let the sensors flush the window into Splunk
-        results.append(
-            _evaluate(
-                technique,
-                client,
-                earliest=str(window.start - 1.0),
-                latest=str(window.end + settle + 60.0),
-            )
-        )
+        earliest = str(window.start - 1.0)
+        latest = str(window.end + 60.0)
+        client.wait_for_window(index, earliest, latest, timeout=settle)
+        results.append(_evaluate(technique, client, earliest=earliest, latest=latest))
     return RunResult(scenario_id=scenario.id, mode="live", results=tuple(results))
 
 

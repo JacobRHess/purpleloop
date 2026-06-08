@@ -1,0 +1,12 @@
+# A host Persistence technique, so the lab covers more than discovery and C2.
+id: linux-persistence
+title: Linux cron persistence
+techniques:
+  - attack: T1053.003            # Scheduled Task/Job: Cron
+    atomic: "T1053.003-1"        # Atomic Red Team test id (used in live mode)
+    domain: host
+    detection:
+      name: linux_cron_persistence
+      search: detections/cron_persistence.spl
+      expect: fires
+    fixture: fixtures/cron_persistence.jsonl
