@@ -99,10 +99,10 @@ This project deliberately stands on the existing portfolio rather than rebuildin
 Today CI runs one offline **static** job: ruff, mypy, bandit, pip-audit, and the unit
 tests with a coverage gate (model loading, the Splunk client with the network faked,
 loop orchestration against a fake backend, report rendering). A **validate** job that
-boots Splunk in Docker, replays each scenario's fixture over HEC, and asserts each
-detection fires or stays silent is the next step; it is stubbed in `ci.yml` and lands
-once a live run confirms the example end to end. Live emulation is not run in CI; it is
-the operator's loop.
+boots Splunk in Docker, replays every scenario's fixture over HEC, runs the detections,
+and uploads the coverage report runs too. That path is proven end to end (ingest, field
+extraction, a firing detection); it is non-gating while the remaining detections are
+tuned to the live engine. Live emulation is not run in CI; it is the operator's loop.
 
 ## Why Linux-first
 
