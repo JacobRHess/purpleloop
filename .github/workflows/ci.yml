@@ -49,17 +49,28 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          # Mount the lab confs as an app's local dir, not into system/local, so the
+          # image's first-boot provisioning (which manages system/local) is not blocked
+          # by read-only files.
           docker run -d --name splunk \
             -p 8088:8088 -p 8089:8089 \
             -e SPLUNK_START_ARGS=--accept-license \
             -e SPLUNK_PASSWORD=changeme \
-            -e SPLUNK_HEC_TOKEN=00000000-0000-0000-0000-000000000000 \
-            -v "$PWD/lab/splunk/indexes.conf:/opt/splunk/etc/system/local/indexes.conf:ro" \
-            -v "$PWD/lab/splunk/inputs.conf:/opt/splunk/etc/system/local/inputs.conf:ro" \
-            -v "$PWD/lab/splunk/props.conf:/opt/splunk/etc/system/local/props.conf:ro" \
+            -v "$PWD/lab/splunk:/opt/splunk/etc/apps/purpleloop/local:ro" \
             splunk/splunk:9.4.2
       - name: Wait for Splunk
-        run: uv run python -c "from purpleloop.splunk import SplunkClient; SplunkClient().wait_ready()"
+        shell: bash
+        run: |
+          for i in $(seq 1 72); do
+            if curl -ksf -u admin:changeme https://localhost:8089/services/server/info >/dev/null 2>&1; then
+              echo "Splunk is up after $((i * 5))s"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::Splunk did not become ready in time"
+          docker logs splunk 2>&1 | tail -n 120
+          exit 1
       - name: Replay every scenario and assert coverage
         run: uv run purpleloop coverage --mode fixture --report coverage.html --layer coverage.json
       - name: Upload the coverage report
