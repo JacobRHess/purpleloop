@@ -75,7 +75,7 @@ techniques:
     domain: host                 # host | network
     detection:
       name: linux_local_account_enumeration
-      search: detections/local_account_enum.spl
+      search: detections/local_account_enum.yml   # Sigma rule, or a .spl for raw SPL
       expect: fires              # fires | silent
     fixture: fixtures/local_account_enum.jsonl
 ```
