@@ -82,6 +82,25 @@ jobs:
           uv run purpleloop coverage --mode fixture \
             --splunk-password Purpleloop_dev_2026 \
             --report coverage.html --layer coverage.json
+      - name: Diagnose zeek (temporary)
+        if: always()
+        run: |
+          uv run python - <<'PY'
+          from purpleloop.splunk import SplunkClient, SplunkConfig
+          c = SplunkClient(SplunkConfig(password="Purpleloop_dev_2026"))
+          for q in [
+              "search index=zeek | stats count",
+              'index=zeek sourcetype="zeek:json" query=* | stats count',
+              'index=zeek sourcetype="zeek:json" | eval qlen=len(query) | where qlen>=40 | stats count',
+              'index=zeek sourcetype="zeek:json" | stats sum(orig_bytes) as b by src_ip, dest_ip',
+              'index=zeek sourcetype="zeek:json" | table query orig_bytes src_ip dest_ip | head 8',
+          ]:
+              print("Q:", q)
+              try:
+                  print("  ->", c.search(q)[:12])
+              except Exception as e:
+                  print("  !!", e)
+          PY
       - name: Upload the coverage report
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
