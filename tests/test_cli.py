@@ -81,7 +81,7 @@ def test_coverage_writes_combined_view(tmp_path, monkeypatch):
     monkeypatch.setattr(
         cli,
         "run_scenario",
-        lambda scenario, client, mode: RunResult(
+        lambda scenario, client, mode, slot=0: RunResult(
             scenario.id,
             mode,
             (TechniqueResult("T1000", Domain.HOST, "d", Expect.FIRES, hits=1),),

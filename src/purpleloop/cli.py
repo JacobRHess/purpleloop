@@ -70,7 +70,9 @@ def _cmd_coverage(args: argparse.Namespace) -> int:
     scenarios = list_scenarios(_scenarios_root())
     client = SplunkClient(SplunkConfig(password=args.splunk_password))
     client.wait_ready()
-    runs = [run_scenario(scenario, client, args.mode) for scenario in scenarios]
+    runs = [
+        run_scenario(scenario, client, args.mode, slot=i) for i, scenario in enumerate(scenarios)
+    ]
     for run in runs:
         passed = sum(1 for r in run.results if r.passed)
         print(f"{run.scenario_id:<22} {passed}/{len(run.results)} techniques as expected")

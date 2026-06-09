@@ -39,7 +39,8 @@ captured live or replayed from a fixture does not change how it is judged.
    stage is mostly a barrier plus a host-log pull where a monitor input is not enough.
 3. **ingest** posts telemetry to Splunk over HEC. Live mode uses it for host logs that
    are not file-monitored; fixture mode uses it for everything, replaying the committed
-   JSONL into a scratch index.
+   JSONL stamped into a per-scenario time window so each detection only sees its own run's
+   events, never another scenario sharing the same index.
 4. **detect** runs each technique's Splunk search over the run window via the REST API
    and records the hit count.
 5. **report** turns the per-technique results into a coverage page and an ATT&CK
@@ -102,9 +103,9 @@ The **ci** workflow has a **static** job (ruff, mypy, bandit, pip-audit, and the
 tests with a coverage gate: model loading, the Splunk client with the network faked, loop
 orchestration against a fake backend, report rendering) and a **validate** job that boots
 Splunk in Docker, replays every scenario's fixture over HEC, runs the detections, and
-uploads the coverage report. The validate job gates the build: all eight scenarios must
-ingest, extract their fields, and fire as declared, which checks the fixture loop against
-a real engine. Live emulation is not run in CI; it is the operator's loop.
+uploads the coverage report. The validate job gates the build: every scenario must
+ingest, extract its fields, and behave as declared (the attack scenarios fire, the benign
+baseline stays silent), which checks the fixture loop against a real engine. Live emulation is not run in CI; it is the operator's loop.
 
 The **security** workflow audits the GitHub Actions workflows with `zizmor` and scans the
 git history for secrets with `gitleaks`, complementing the `bandit` and `pip-audit` run in

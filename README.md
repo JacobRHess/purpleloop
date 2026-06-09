@@ -84,13 +84,15 @@ uv run purpleloop coverage --mode fixture \
 
 ## Status
 
-The loop runs in fixture mode across nine scenarios spanning initial access, discovery,
+The loop runs in fixture mode across ten scenarios spanning initial access, discovery,
 persistence, privilege escalation, defense evasion, lateral movement, collection, C2, and
 exfiltration, on host (Sysmon-for-Linux), network (Zeek), and IDS (Suricata) telemetry,
 and it renders a per-run and a combined lab-wide coverage page plus an ATT&CK Navigator
-layer. A CI `validate` job boots real Splunk in Docker on every push and replays all nine
-scenarios through it: they ingest over HEC, get their fields extracted via `props.conf`,
-and fire their detections, so each commit checks the fixture loop against a real engine. A separate `security` workflow audits the GitHub Actions workflows
+layer. One scenario is a benign baseline that must stay silent, so the suite checks for
+false positives as well as catches. A CI `validate` job boots real Splunk in Docker on
+every push and replays all ten scenarios through it: they ingest over HEC, get their
+fields extracted via `props.conf`, and behave as declared, so each commit checks the
+fixture loop against a real engine. A separate `security` workflow audits the GitHub Actions workflows
 with zizmor and scans for committed secrets with gitleaks. Phase 3 (live emulation) is
 wired but needs the victim provisioned. See `docs/ARCHITECTURE.md`.
 

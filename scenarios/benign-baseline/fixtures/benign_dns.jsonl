@@ -1,0 +1,6 @@
+{"_time": 0, "sourcetype": "zeek:json", "uid": "Cben01", "src_ip": "10.0.0.50", "dest_ip": "10.0.0.53", "query": "www.google.com", "dest_port": 53, "proto": "udp"}
+{"_time": 0, "sourcetype": "zeek:json", "uid": "Cben02", "src_ip": "10.0.0.50", "dest_ip": "10.0.0.53", "query": "github.com", "dest_port": 53, "proto": "udp"}
+{"_time": 0, "sourcetype": "zeek:json", "uid": "Cben03", "src_ip": "10.0.0.50", "dest_ip": "10.0.0.53", "query": "api.slack.com", "dest_port": 53, "proto": "udp"}
+{"_time": 0, "sourcetype": "zeek:json", "uid": "Cben04", "src_ip": "10.0.0.50", "dest_ip": "10.0.0.53", "query": "updates.ubuntu.com", "dest_port": 53, "proto": "udp"}
+{"_time": 0, "sourcetype": "zeek:json", "uid": "Cben05", "src_ip": "10.0.0.50", "dest_ip": "10.0.0.53", "query": "outlook.office365.com", "dest_port": 53, "proto": "udp"}
+{"_time": 0, "sourcetype": "zeek:json", "uid": "Cben06", "src_ip": "10.0.0.50", "dest_ip": "10.0.0.53", "query": "duckduckgo.com", "dest_port": 53, "proto": "udp"}

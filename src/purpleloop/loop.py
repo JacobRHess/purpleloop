@@ -21,6 +21,13 @@ from purpleloop.splunk import SplunkClient
 # index: suricata in its scenario) via Technique.index.
 _DOMAIN_INDEX: dict[Domain, str] = {Domain.HOST: "host", Domain.NETWORK: "zeek"}
 
+# Fixture runs are stamped into a per-scenario time window so a detection only ever sees
+# its own run's events, never another scenario that shares the same index. Without this a
+# benign (expect: silent) scenario would match a malicious scenario's events sitting in
+# the same index. Each scenario gets its own day-wide slot, far wider than any fixture.
+_SLOT_BASE = 1_600_000_000.0
+_SLOT_GAP = 86_400.0
+
 
 def _index_for(technique: Technique) -> str:
     return technique.index or _DOMAIN_INDEX[technique.domain]
@@ -76,9 +83,14 @@ def _evaluate(
     )
 
 
-def run_fixture(scenario: Scenario, client: SplunkClient) -> RunResult:
+def run_fixture(scenario: Scenario, client: SplunkClient, slot: int = 0) -> RunResult:
+    window_start = _SLOT_BASE + slot * _SLOT_GAP
+    earliest = str(window_start - 1.0)
+    latest = str(window_start + _SLOT_GAP - 1.0)
+
     ingested: dict[str, int] = {}
     baseline: dict[str, int] = {}
+    stamp = window_start
     for technique in scenario.techniques:
         index = _index_for(technique)
         # Record the index's current size before adding to it, so the wait below waits
@@ -87,13 +99,19 @@ def run_fixture(scenario: Scenario, client: SplunkClient) -> RunResult:
         if index not in baseline:
             baseline[index] = client.count(index)
         events = _load_fixture(technique)
+        for event in events:
+            event["_time"] = stamp  # place this run's events in its own time window
+            stamp += 1.0
         client.post_events(events, index=index)
         ingested[index] = ingested.get(index, 0) + len(events)
 
     for index, added in ingested.items():
         client.wait_for_count(index, baseline[index] + added)
 
-    results = tuple(_evaluate(technique, client) for technique in scenario.techniques)
+    results = tuple(
+        _evaluate(technique, client, earliest=earliest, latest=latest)
+        for technique in scenario.techniques
+    )
     return RunResult(scenario_id=scenario.id, mode="fixture", results=results)
 
 
@@ -116,9 +134,9 @@ def run_live(
     return RunResult(scenario_id=scenario.id, mode="live", results=tuple(results))
 
 
-def run_scenario(scenario: Scenario, client: SplunkClient, mode: str) -> RunResult:
+def run_scenario(scenario: Scenario, client: SplunkClient, mode: str, slot: int = 0) -> RunResult:
     if mode == "fixture":
-        return run_fixture(scenario, client)
+        return run_fixture(scenario, client, slot=slot)
     if mode == "live":
         return run_live(scenario, client)
     raise ValueError(f"unknown mode {mode!r}")
