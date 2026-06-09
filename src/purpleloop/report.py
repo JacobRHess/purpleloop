@@ -11,6 +11,7 @@ import html
 import json
 from typing import Any
 
+from purpleloop.attack import TACTIC_ORDER, tactic_for
 from purpleloop.loop import RunResult, TechniqueResult
 
 _CSS = """\
@@ -29,7 +30,12 @@ th{color:var(--muted);font-weight:600}
 .pill{font-size:11px;font-weight:600;padding:2px 10px;border-radius:999px}
 .pass{background:rgba(63,185,80,.15);color:var(--pass)}
 .fail{background:rgba(248,81,73,.15);color:var(--fail)}
-.eng{color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-size:11px}"""
+.eng{color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-size:11px}
+.kchead{font-size:13px;color:var(--muted);font-weight:600;margin:0 0 10px}
+.killchain{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 28px}
+.kc{font-size:12px;padding:6px 12px;border-radius:6px;border:1px solid var(--line)}
+.kc.on{background:rgba(63,185,80,.15);color:var(--pass);border-color:rgba(63,185,80,.4)}
+.kc.off{background:var(--panel);color:var(--muted)}"""
 
 
 def _row(result: TechniqueResult) -> str:
@@ -102,6 +108,16 @@ def navigator_layer(run: RunResult) -> str:
     return json.dumps(layer, indent=2)
 
 
+def _killchain(runs: list[RunResult]) -> str:
+    covered = {tactic_for(r.attack) for run in runs for r in run.results if r.fired}
+    chips = "".join(
+        f'<span class="kc {"on" if tactic in covered else "off"}">{html.escape(tactic)}</span>'
+        for tactic in TACTIC_ORDER
+    )
+    head = '<h2 class="kchead">ATT&amp;CK kill-chain coverage</h2>'
+    return f'{head}\n<div class="killchain">{chips}</div>'
+
+
 def render_overview(runs: list[RunResult]) -> str:
     """A lab-wide coverage page summarising every scenario in one view."""
     results = [r for run in runs for r in run.results]
@@ -136,6 +152,7 @@ it produced.</p>
 <div><b style="color:var(--fail)">{len(results) - passed}</b>gaps</div>
 <div><b style="color:var(--accent)">{fired}</b>detections fired</div>
 </div>
+{_killchain(runs)}
 <table>
 <tr><th>Scenario</th><th>Mode</th><th>Result</th><th>Techniques</th></tr>
 {rows}

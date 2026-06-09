@@ -72,6 +72,13 @@ def test_render_overview_lists_every_scenario():
     assert "<script" not in out
 
 
+def test_overview_has_killchain_coverage():
+    out = render_overview(_two_runs())
+    assert "kill-chain coverage" in out
+    assert "Discovery" in out  # T1087.001 fired -> its tactic shown as covered
+    assert "Command and Control" in out  # T1071.004 fired
+
+
 def test_navigator_layer_combined_dedupes_and_scores():
     layer = json.loads(navigator_layer_combined(_two_runs()))
     ids = [t["techniqueID"] for t in layer["techniques"]]
