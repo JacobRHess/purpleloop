@@ -13,7 +13,7 @@ subprocess faked.
 
 from __future__ import annotations
 
-import subprocess
+import subprocess  # nosec B404
 import time
 from dataclasses import dataclass
 
@@ -50,7 +50,7 @@ def emulate(technique: Technique, container: str = "pl-victim", timeout: int = 1
 
     start = time.time()
     try:
-        proc = subprocess.run(  # noqa: S603 - argv list, no shell, ids validated above
+        proc = subprocess.run(  # noqa: S603 - argv list, no shell, ids validated above  # nosec B603
             argv, capture_output=True, text=True, timeout=timeout, check=False
         )
     except FileNotFoundError as exc:
