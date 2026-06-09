@@ -81,11 +81,11 @@ The loop is built and unit-tested end to end in fixture mode (Splunk and subproc
 faked), across six scenarios spanning discovery, persistence, privilege escalation,
 defense evasion, C2, and exfiltration, and it renders both a per-run and a combined
 lab-wide coverage page and a Navigator layer. A CI `validate` job boots real Splunk in
-Docker and runs the loop against it end to end: that path is proven (telemetry ingested
-over HEC, fields extracted via `props.conf`, a detection fires, and the coverage report
-builds and uploads as an artifact). The remaining detections are being tuned to fire
-against the live engine, so that job is non-gating for now. Phase 3 (live emulation) is
-wired but needs the victim provisioned. See `docs/ARCHITECTURE.md`.
+Docker on every push and runs the loop against it end to end: all six scenarios ingest
+over HEC, get their fields extracted via `props.conf`, fire their detections, and produce
+the uploaded coverage report. The fixture loop is verified end to end, not just in unit
+tests. Phase 3 (live emulation) is wired but needs the victim provisioned. See
+`docs/ARCHITECTURE.md`.
 
 ## License
 
