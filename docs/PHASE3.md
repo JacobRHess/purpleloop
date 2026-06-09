@@ -69,20 +69,33 @@ uv run purpleloop run --scenario linux-discovery --mode live \
 `forward` reads the victim's Sysmon journal over `docker exec ... journalctl` and posts
 each event to the `host` index as `sysmon:linux`. `purpleloop forward --help` for options.
 
+## Live bring-up findings (2026-06-09)
+
+The lab was brought up on a real Docker (Docker Desktop, WSL2 kernel 6.6.114) and the
+fixture loop ran end to end against that local Splunk: all ten scenarios behaved, the same
+as CI. That confirmed the local lab itself (compose, HEC, props, indexes) is sound once the
+confs are mounted as an app dir and the password is strong (both fixed here). Two concrete
+results for live mode:
+
+- **The kernel supports Sysmon's eBPF.** Running `sysmon` in a privileged container
+  produced no BTF/eBPF errors, so the earlier "Docker Desktop kernel might not support it"
+  worry is not the blocker.
+- **Sysmon-for-Linux is coupled to systemd + journald.** The package ships only
+  `/usr/bin/sysmon`, and `sysmon -i` installs and starts a *systemd service*; in a plain
+  container it just prints `systemctl: not found`. There is no standalone foreground
+  collector binary.
+
 ## What still needs the live box
 
-The pieces are built; what is unproven needs a Docker host to confirm:
+1. **A systemd victim.** For Sysmon-for-Linux to run and write to journald, the victim has
+   to run as a systemd container (privileged, cgroup mounts, `/sbin/init` as the command),
+   or swap Sysmon for a foreground eBPF tracer (e.g. bpftrace `execsnoop`) that emits the
+   same `sysmon:linux` fields. This is the remaining real work for live host telemetry.
+2. **The journal identifier.** Once journald is running, confirm the identifier Sysmon
+   writes under and adjust `forward`'s `-t Sysmon` if needed. The event parser is
+   unit-tested against the real XML shape.
+3. **First-run tuning.** Start with the discovery scenario (`cat /etc/passwd`,
+   `getent passwd`) as the simplest to confirm the loop.
 
-1. **Sysmon-for-Linux actually loading.** It uses eBPF and needs kernel access (hence the
-   privileged overlay) plus a matching host kernel. On Docker Desktop that is the LinuxKit
-   VM kernel, which may or may not carry the BTF/eBPF support Sysmon wants. If it will not
-   load, the victim needs to run on a real Linux host or VM instead. This is the main risk.
-2. **The journal identifier.** `forward` tails `journalctl ... -t Sysmon`; the exact syslog
-   identifier Sysmon-for-Linux writes under should be confirmed on the box (adjust the
-   `-t` value if events do not appear). The event parser itself is unit-tested against the
-   real XML shape.
-3. **First-run tuning.** Atomic tests vary in what they spawn; the discovery scenario
-   (`cat /etc/passwd`, `getent passwd`) is the simplest to confirm the loop with first.
-
-None of these are blockers in principle, but none are validated, so live mode stays
-honestly marked as in progress until a scenario fires end to end on a real lab.
+Emulation (`docker exec pl-victim ... Invoke-AtomicTest`) and the network sensors do not
+need systemd; only the Sysmon host-telemetry path does.

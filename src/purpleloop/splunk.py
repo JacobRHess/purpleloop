@@ -9,8 +9,9 @@ report it cleanly rather than leaking a requests exception.
 from __future__ import annotations
 
 import json
+import os
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 import requests
@@ -27,9 +28,11 @@ class SplunkError(RuntimeError):
 
 @dataclass(frozen=True, slots=True)
 class SplunkConfig:
-    host: str = "localhost"
-    hec_port: int = 8088
-    api_port: int = 8089
+    # Host and ports default from the environment so the lab can run on alternate ports
+    # (e.g. when a native Splunk already owns 8088/8089), matching the compose mapping.
+    host: str = field(default_factory=lambda: os.environ.get("PL_SPLUNK_HOST", "localhost"))
+    hec_port: int = field(default_factory=lambda: int(os.environ.get("PL_HEC_PORT", "8088")))
+    api_port: int = field(default_factory=lambda: int(os.environ.get("PL_API_PORT", "8089")))
     username: str = "admin"
     password: str = "changeme"  # noqa: S105 - lab default, see --splunk-password
     hec_token: str = _DEV_HEC_TOKEN
