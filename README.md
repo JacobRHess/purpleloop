@@ -76,9 +76,11 @@ uv run purpleloop coverage --mode fixture \
   ATT&CK Navigator layer. Done. A Splunk-in-Docker validate job replays every scenario
   against a real Splunk on each push and gates the build.
 - **Phase 3: live emulation (in progress).** The `emulate` primitive (Invoke-AtomicTest
-  over `docker exec`) and `run_live` (emulate -> windowed detect) are in. What remains is
-  provisioning the victim with the atomics and Sysmon-for-Linux, proving a scenario live,
-  adding the Flipper as a physical vector, and building full recon -> C2 -> exfil chains.
+  over `docker exec`) and `run_live` (emulate -> windowed detect) are in, and
+  `lab/victim/Dockerfile` provisions the atomics and Sysmon-for-Linux. What remains is
+  bringing the victim up and proving a scenario live, then the Flipper as a physical
+  vector and full recon -> C2 -> exfil chains. The design and open problems are written up
+  in [`docs/PHASE3.md`](docs/PHASE3.md).
 - **Phase 4: coverage at scale.** A combined host + network Navigator layer across all
   scenarios, gap reporting, and a portfolio view of what the lab catches and misses.
 
