@@ -78,8 +78,9 @@ uv run purpleloop coverage --mode fixture \
 ## Status
 
 The loop is built and unit-tested end to end in fixture mode (Splunk and subprocess
-faked), across six scenarios spanning discovery, persistence, privilege escalation,
-defense evasion, C2, and exfiltration, and it renders both a per-run and a combined
+faked), across eight scenarios spanning discovery, persistence, privilege escalation,
+defense evasion, lateral movement, collection, C2, and exfiltration, and it renders both
+a per-run and a combined
 lab-wide coverage page and a Navigator layer. A CI `validate` job boots real Splunk in
 Docker on every push and runs the loop against it end to end: all six scenarios ingest
 over HEC, get their fields extracted via `props.conf`, fire their detections, and produce

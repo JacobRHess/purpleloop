@@ -1,0 +1,12 @@
+# Collection: staging data into an archive before exfiltration.
+id: data-collection
+title: Staging data in an archive
+techniques:
+  - attack: T1560.001            # Archive Collected Data: Archive via Utility
+    atomic: "T1560.001-1"
+    domain: host
+    detection:
+      name: archive_staging
+      search: detections/archive_staging.spl
+      expect: fires
+    fixture: fixtures/archive_staging.jsonl

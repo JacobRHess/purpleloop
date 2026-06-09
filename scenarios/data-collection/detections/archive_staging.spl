@@ -1,0 +1,4 @@
+index=host sourcetype="sysmon:linux" EventID=1
+| eval cmd=lower(CommandLine)
+| where match(cmd, "(tar\s+-?c|zip\s+-r|gzip\s)")
+| stats count min(_time) as first_seen values(cmd) as commands by host, User
