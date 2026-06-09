@@ -4,7 +4,8 @@ from __future__ import annotations
 
 from datetime import UTC
 
-from purpleloop.forward import parse_sysmon_event
+from purpleloop import forward as forward_mod
+from purpleloop.forward import forward, parse_sysmon_event
 
 # A ProcessCreate (EventID 1) record as Sysmon-for-Linux writes it to the journal.
 _PROCESS_CREATE = (
@@ -40,6 +41,23 @@ def test_parse_stamps_event_time_from_utctime():
 
 def test_parse_non_event_returns_none():
     assert parse_sysmon_event("systemd[1]: Started something unrelated") is None
+
+
+def test_forward_posts_parsed_events_and_skips_noise(monkeypatch):
+    posted: list[tuple[list[dict], str]] = []
+
+    class FakeClient:
+        def post_events(self, events, index):
+            posted.append((events, index))
+            return len(events)
+
+    lines = [_PROCESS_CREATE, "systemd[1]: unrelated noise", _PROCESS_CREATE]
+    monkeypatch.setattr(forward_mod, "_journal_lines", lambda container: iter(lines))
+    forward(FakeClient(), container="pl-victim", index="host")
+
+    assert len(posted) == 2  # two valid events; the noise line is skipped
+    assert posted[0][1] == "host"
+    assert posted[0][0][0]["Image"] == "/usr/bin/cat"
 
 
 def test_parsed_event_matches_detection_schema():

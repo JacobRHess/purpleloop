@@ -41,6 +41,22 @@ def test_build_app_command(tmp_path):
     assert (out / "default" / "savedsearches.conf").is_file()
 
 
+def test_forward_command(monkeypatch):
+    class FakeClient:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        def wait_ready(self, *args, **kwargs):
+            return None
+
+    seen = {}
+    monkeypatch.setattr(cli, "SplunkClient", FakeClient)
+    monkeypatch.setattr(cli, "SplunkConfig", lambda **kwargs: None)
+    monkeypatch.setattr(cli, "forward", lambda client, container: seen.setdefault("c", container))
+    assert cli.main(["forward", "--container", "pl-victim"]) == 0
+    assert seen["c"] == "pl-victim"
+
+
 def test_run_writes_report_and_layer(tmp_path, monkeypatch):
     from purpleloop.loop import RunResult, TechniqueResult
     from purpleloop.models import Domain, Expect
