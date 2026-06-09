@@ -1,0 +1,11 @@
+<Sysmon schemaversion="4.81">
+  <!-- Minimal capture for the lab: log process, network, and file-create events with no
+       filtering. Tune this down once live mode is producing telemetry. -->
+  <EventFiltering>
+    <RuleGroup name="" groupRelation="or">
+      <ProcessCreate onmatch="exclude"/>
+      <NetworkConnect onmatch="exclude"/>
+      <FileCreate onmatch="exclude"/>
+    </RuleGroup>
+  </EventFiltering>
+</Sysmon>
