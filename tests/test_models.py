@@ -35,14 +35,20 @@ def test_list_scenarios_finds_the_examples():
         "linux-defense-evasion",
         "lateral-movement-ssh",
         "data-collection",
+        "suricata-exploit",
     ):
         assert expected in ids
+
+
+def test_suricata_scenario_uses_the_index_override():
+    scenario = load_scenario(SCENARIOS, "suricata-exploit")
+    assert scenario.techniques[0].index == "suricata"
 
 
 def test_every_scenario_loads_cleanly():
     # Guards against a committed scenario.yaml that the model would reject.
     scenarios = list_scenarios(SCENARIOS)
-    assert len(scenarios) >= 8
+    assert len(scenarios) >= 9
     for scenario in scenarios:
         assert scenario.techniques
         for tech in scenario.techniques:
