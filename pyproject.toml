@@ -46,10 +46,9 @@ ignore = ["TRY003"]
 "tests/*" = ["S101"]
 
 [tool.bandit]
-# B404/B603: subprocess is used deliberately (Phase 2+ docker exec) with argv lists.
-# B501: the Splunk client targets the localhost lab cert only, so TLS verify is off
-# by design; see src/purpleloop/splunk.py.
-skips = ["B404", "B603", "B501"]
+# No blanket skips. The few expected findings (deliberate subprocess use, the localhost
+# lab-cert TLS choice) are suppressed inline with justified `# nosec` comments at the
+# exact call sites, so a new occurrence elsewhere is not silently ignored.
 
 [tool.mypy]
 python_version = "3.11"
