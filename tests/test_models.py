@@ -124,6 +124,17 @@ def test_bad_atomic_id_rejected(tmp_path):
         load_scenario(root, "x")
 
 
+def test_bad_detection_name_rejected(tmp_path):
+    body = (
+        "id: x\ntitle: x\ntechniques:\n  - attack: T1087.001\n    domain: host\n"
+        "    detection:\n      name: 'bad]name'\n      search: d.spl\n      expect: fires\n"
+        "    fixture: f.jsonl\n"
+    )
+    root = _write(tmp_path, body)
+    with pytest.raises(ScenarioError, match="must match"):
+        load_scenario(root, "x")
+
+
 def test_scenario_id_traversal_rejected(tmp_path):
     (tmp_path / "scenarios").mkdir()
     with pytest.raises(ScenarioError, match="outside the scenarios"):

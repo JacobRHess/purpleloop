@@ -23,6 +23,10 @@ _ATTACK_ID_RE = re.compile(r"^(T\d{4}(\.\d{3})?|TA\d{4}|S\d{4}|G\d{4}|M\d{4})$")
 # to keep a malicious scenario.yaml from reaching pwsh as arbitrary script.
 _ATOMIC_ID_RE = re.compile(r"^T\d{4}(\.\d{3})?-\d+$")
 _INDEX_RE = re.compile(r"^[a-z0-9_]+$")
+# A detection name becomes a Splunk savedsearches.conf stanza header and an alert name when
+# the app is generated, so it is constrained to a flat token. This keeps a newline or a
+# bracket in a malicious scenario.yaml from injecting a second stanza or config key.
+_DETECTION_NAME_RE = re.compile(r"^[A-Za-z0-9 _.-]{1,80}$")
 _SCENARIO_MAX_BYTES = 1 * 1024 * 1024
 
 
@@ -96,8 +100,11 @@ def _parse_detection(repo_root: Path, base: Path, raw: object, ctx: str) -> Dete
         expect = Expect(_require_str(raw, "expect", f"{ctx}.detection"))
     except ValueError as exc:
         raise ScenarioError(f"{ctx}.detection.expect: must be 'fires' or 'silent'") from exc
+    name = _require_str(raw, "name", f"{ctx}.detection")
+    if not _DETECTION_NAME_RE.match(name):
+        raise ScenarioError(f"{ctx}.detection.name: must match [A-Za-z0-9 _.-] (1-80 chars)")
     return Detection(
-        name=_require_str(raw, "name", f"{ctx}.detection"),
+        name=name,
         search=_contained_path(
             repo_root, base, _require(raw, "search", f"{ctx}.detection"), f"{ctx}.detection.search"
         ),

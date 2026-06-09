@@ -1,9 +1,9 @@
 """Minimal Splunk client for the lab: HEC event posting and REST search, no SDK.
 
-Adapted from the splunk-bots-hunts harness. It only ever targets the local lab
-Splunk, whose certificate is self-signed, so TLS verification is turned off on
-purpose. Every call maps a transport failure to a SplunkError so the loop can
-report it cleanly rather than leaking a requests exception.
+Adapted from the splunk-bots-hunts harness. It targets the local lab Splunk, whose
+certificate is self-signed, so TLS verification is off by default and is turned on with
+PL_SPLUNK_VERIFY=true for a trusted endpoint. Every call maps a transport failure to a
+SplunkError so the loop can report it cleanly rather than leaking a requests exception.
 """
 
 from __future__ import annotations
@@ -37,13 +37,21 @@ class SplunkConfig:
     password: str = "changeme"  # noqa: S105 - lab default, see --splunk-password
     hec_token: str = _DEV_HEC_TOKEN
     timeout: int = 60
+    # TLS verification is off by default because the lab Splunk uses a self-signed cert on
+    # localhost. Point at a real Splunk by setting PL_SPLUNK_VERIFY=true (verify with the
+    # system trust store) once it has a trusted certificate.
+    verify: bool = field(
+        default_factory=lambda: (
+            os.environ.get("PL_SPLUNK_VERIFY", "").lower() in ("1", "true", "yes")
+        )
+    )
 
 
 class SplunkClient:
     def __init__(self, config: SplunkConfig | None = None) -> None:
         self.config = config or SplunkConfig()
         self._session = requests.Session()
-        self._session.verify = False  # lab cert is self-signed; localhost only
+        self._session.verify = self.config.verify
 
     def _api(self, path: str) -> str:
         return f"https://{self.config.host}:{self.config.api_port}{path}"

@@ -5,7 +5,7 @@ from __future__ import annotations
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-from purpleloop.app import build_app, render_savedsearches
+from purpleloop.app import _saved_search, build_app, render_savedsearches
 from purpleloop.models import list_scenarios
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -41,6 +41,15 @@ def test_alerts_are_annotated_with_attack_metadata():
     assert 'mitre_technique="T1087.001"' in conf
     assert 'mitre_tactic="Discovery"' in conf
     assert "Unknown" not in conf  # every attack technique maps to a real tactic
+
+
+def test_saved_search_collapses_newlines_in_description():
+    # A newline-bearing title must not become a second conf line (e.g. an injected search).
+    conf = _saved_search("ok_name", "index=host | stats count", "title\nsearch = | delete index=*")
+    keys = [line.split(" = ")[0] for line in conf.splitlines() if " = " in line]
+    assert keys.count("search") == 1  # only the real search line, no injected one
+    description_lines = [line for line in conf.splitlines() if line.startswith("description = ")]
+    assert "\n" not in description_lines[0]
 
 
 def test_build_app_writes_a_loadable_layout(tmp_path):

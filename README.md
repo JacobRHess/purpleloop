@@ -15,21 +15,6 @@ so I can rerun it on demand.
 The page above is the actual coverage report from a CI run. Every push boots Splunk in
 Docker and replays every scenario through it, so the report comes from a real run.
 
-## Results
-
-- **10 scenarios across 9 ATT&CK tactics** (initial access → exfiltration), on host
-  (Sysmon-for-Linux), network (Zeek), and IDS (Suricata) telemetry.
-- **Replayed against a real Splunk on every push** — the CI `validate` job boots Splunk in
-  Docker and asserts every detection behaves; a benign baseline confirms no false positives.
-- **Live emulation works end to end** — a real Atomic Red Team test fires the detection
-  through Sysmon-for-Linux:
-
-```text
-$ purpleloop run --scenario linux-discovery --mode live
-ok    T1087.001    linux_local_account_enumeration    expect fires  -> fired
-1/1 techniques behaved as expected
-```
-
 ## The loop
 
 ```

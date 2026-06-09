@@ -2,7 +2,7 @@
 
 Notable changes to purpleloop. Format follows [Keep a Changelog](https://keepachangelog.com/).
 
-## [0.1.0] — unreleased
+## [0.1.0] - unreleased
 
 ### Added
 - Closed-loop purple-team detection lab: emulate an ATT&CK technique, capture the telemetry

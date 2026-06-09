@@ -65,7 +65,7 @@ jobs:
             -e SPLUNK_PASSWORD=Purpleloop_dev_2026 \
             -v "$PWD/lab/splunk:/opt/splunk/etc/apps/purpleloop/local" \
             -v "$PWD/build/purpleloop_app:/opt/splunk/etc/apps/purpleloop_app" \
-            splunk/splunk:9.4.2
+            splunk/splunk:9.4.2@sha256:4f798b8dfa75512c5b69b4f162c686e7b194e980559dd40fed78aadc417381be
       - name: Wait for Splunk
         shell: bash
         run: |
