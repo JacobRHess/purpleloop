@@ -84,6 +84,10 @@ def _enriched_search(search: str, attack: str) -> str:
 
 
 def _saved_search(name: str, search: str, description: str) -> str:
+    # Collapse whitespace so a newline in a scenario title cannot inject a second conf key.
+    # The detection name is already constrained by the loader; this is defence in depth.
+    name = " ".join(name.split())
+    description = " ".join(description.split())
     return (
         f"[purpleloop - {name}]\n"
         f"search = {search}\n"

@@ -7,7 +7,7 @@
 # `docker compose up` still works for fixture mode. Point the victim service at
 # `build: ./victim` to use this. NOT yet built and validated end to end; see
 # docs/PHASE3.md for the open problems (eBPF in a container, telemetry schema).
-FROM ubuntu:24.04
+FROM ubuntu:24.04@sha256:0176e9c10b8512a64a8e11e6f269093571f5ab20dc8fe2b6cb3b14731dc7b990
 
 ENV DEBIAN_FRONTEND=noninteractive container=docker
 

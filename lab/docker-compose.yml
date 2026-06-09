@@ -5,7 +5,7 @@
 # telemetry from the victim (Sysmon-for-Linux + auditd) is wired up in Phase 3.
 services:
   splunk:
-    image: splunk/splunk:9.4.2
+    image: splunk/splunk:9.4.2@sha256:4f798b8dfa75512c5b69b4f162c686e7b194e980559dd40fed78aadc417381be
     container_name: pl-splunk
     environment:
       SPLUNK_START_ARGS: "--accept-license"
@@ -43,7 +43,7 @@ services:
       - ./data/suricata:/var/log/suricata
 
   victim:
-    image: ubuntu:24.04
+    image: ubuntu:24.04@sha256:0176e9c10b8512a64a8e11e6f269093571f5ab20dc8fe2b6cb3b14731dc7b990
     container_name: pl-victim
     command: ["sleep", "infinity"]
     cap_add:

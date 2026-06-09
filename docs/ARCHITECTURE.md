@@ -121,7 +121,8 @@ uploads the coverage report. The validate job gates the build: every scenario mu
 ingest, extract its fields, and behave as declared (the attack scenarios fire, the benign
 baseline stays silent), which checks the fixture loop against a real engine. It also
 builds the generated Splunk app, mounts it, and verifies the detections register as
-scheduled saved searches, so the app is known to install, not just to generate. Live emulation is not run in CI; it is the operator's loop.
+scheduled saved searches, so the app is confirmed to install. Live emulation is not run in
+CI; it is the operator's loop.
 
 The **security** workflow audits the GitHub Actions workflows with `zizmor` and scans the
 git history for secrets with `gitleaks`, complementing the `bandit` and `pip-audit` run in
