@@ -13,6 +13,7 @@ from pathlib import Path
 
 from purpleloop.app import build_app, render_savedsearches
 from purpleloop.emulate import EmulationError
+from purpleloop.forward import forward
 from purpleloop.loop import RunResult, run_scenario
 from purpleloop.models import ScenarioError, list_scenarios, load_scenario
 from purpleloop.report import (
@@ -86,6 +87,16 @@ def _cmd_coverage(args: argparse.Namespace) -> int:
     return 0 if all(run.passed for run in runs) else 1
 
 
+def _cmd_forward(args: argparse.Namespace) -> int:
+    client = SplunkClient(SplunkConfig(password=args.splunk_password))
+    client.wait_ready()
+    print(
+        f"forwarding Sysmon-for-Linux events from {args.container} -> host index (Ctrl-C to stop)"
+    )
+    forward(client, container=args.container)
+    return 0
+
+
 def _cmd_build_app(args: argparse.Namespace) -> int:
     scenarios = list_scenarios(_scenarios_root())
     out = build_app(scenarios, args.out)
@@ -111,6 +122,9 @@ def main(argv: list[str] | None = None) -> int:
     cov.add_argument("--splunk-password", default="changeme")
     app = sub.add_parser("build-app", help="generate the installable Splunk app from the scenarios")
     app.add_argument("--out", type=Path, default=Path("purpleloop_app"))
+    fwd = sub.add_parser("forward", help="forward victim Sysmon-for-Linux events to Splunk (live)")
+    fwd.add_argument("--container", default="pl-victim")
+    fwd.add_argument("--splunk-password", default="changeme")
 
     args = parser.parse_args(argv)
     try:
@@ -120,6 +134,8 @@ def main(argv: list[str] | None = None) -> int:
             return _cmd_coverage(args)
         if args.command == "build-app":
             return _cmd_build_app(args)
+        if args.command == "forward":
+            return _cmd_forward(args)
         return _cmd_run(args)
     except ScenarioError as exc:
         print(f"scenario error: {exc}", file=sys.stderr)

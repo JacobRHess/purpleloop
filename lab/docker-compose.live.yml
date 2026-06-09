@@ -1,0 +1,10 @@
+# Live-mode overlay. Use alongside the base compose:
+#   docker compose -f docker-compose.yml -f docker-compose.live.yml up -d --build
+#
+# Builds the victim with the atomics + Sysmon-for-Linux and runs it privileged so Sysmon's
+# eBPF can load. The base compose victim (bare Ubuntu) is what fixture mode uses; this
+# overlay is only for live emulation. See docs/PHASE3.md.
+services:
+  victim:
+    build: ./victim
+    privileged: true

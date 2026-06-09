@@ -9,10 +9,25 @@ the honest current state.
 ## Status
 
 - `emulate` / `run_live`: written and unit-tested with the subprocess faked. Done.
-- Victim provisioning (`lab/victim/Dockerfile`): authored, **not yet built and run end to
-  end**. This is the open task.
-- A live scenario firing against real Splunk: not done. That run is the validation step,
-  and it needs the lab up on a real machine, so it is not something CI can prove.
+- Victim provisioning (`lab/victim/Dockerfile` + `docker-compose.live.yml`): authored.
+- Telemetry bridge (`purpleloop forward`): authored, with the event parser unit-tested.
+- **Not yet built and run end to end.** That run needs Docker on a real machine (CI cannot
+  prove it), so it is the validation step that remains.
+
+## Prerequisites (the machine that runs the lab)
+
+A working Docker engine. On Windows that means Docker Desktop with the WSL2 backend, which
+needs hardware virtualization enabled in firmware. As an administrator:
+
+```powershell
+wsl --install                       # installs WSL2; reboot when it asks
+winget install -e --id Docker.DockerDesktop
+# start Docker Desktop once, accept the licence, wait for the whale to settle
+docker version                      # both client and server should report
+```
+
+If `docker version` shows no server, enable virtualization (VT-x / AMD-V) in BIOS and make
+sure the "Virtual Machine Platform" Windows feature is on.
 
 ## The live path
 
@@ -28,29 +43,46 @@ the honest current state.
 `lab/victim/Dockerfile` installs PowerShell + Invoke-AtomicRedTeam + the atomics (so step
 2 works) and Sysmon-for-Linux (so step 3 produces host telemetry). It is opt-in: the
 default `docker-compose.yml` victim is a bare Ubuntu, so a plain `docker compose up` still
-works for fixture mode. To use live mode, point the victim service at the build:
+works for fixture mode. `docker-compose.live.yml` is the overlay that builds the victim and
+runs it privileged.
 
-```yaml
-  victim:
-    build: ./victim
-    container_name: pl-victim
-    cap_add:
-      - SYS_PTRACE
+## Running it
+
+With Docker up:
+
+```bash
+cd lab
+docker compose -f docker-compose.yml -f docker-compose.live.yml up -d --build
+# wait for Splunk to be healthy (docker inspect --format '{{.State.Health.Status}}' pl-splunk)
+
+# start Sysmon-for-Linux inside the victim (needs the privileged overlay)
+docker exec pl-victim sysmon -accepteula -i /etc/sysmon-config.xml
+
+# in one terminal, bridge the victim's Sysmon journal into Splunk
+uv run purpleloop forward --splunk-password "$SPLUNK_PASSWORD"
+
+# in another, run a scenario for real
+uv run purpleloop run --scenario linux-discovery --mode live \
+  --splunk-password "$SPLUNK_PASSWORD"
 ```
 
-## Open problems (why this is not green yet)
+`forward` reads the victim's Sysmon journal over `docker exec ... journalctl` and posts
+each event to the `host` index as `sysmon:linux`. `purpleloop forward --help` for options.
 
-1. **Sysmon-for-Linux in a container.** It uses eBPF and needs kernel access the default
-   container does not have (privileged mode or specific capabilities, plus a matching host
-   kernel). On Docker Desktop that is the LinuxKit VM kernel. Working this out is the main
-   task on the box.
-2. **Telemetry schema.** The fixtures use a flat `sysmon:linux` JSON schema (`EventID`,
-   `Image`, `CommandLine`, `User`). Real Sysmon-for-Linux emits a different shape, so a
-   small forwarder has to normalise its output to that schema (the same lesson as the Zeek
-   `id.orig_h` -> `src_ip` flattening already in the fixtures) before HEC-posting it to the
-   `host` index.
-3. **Forwarding.** Either a Splunk Universal Forwarder on the victim or a HEC-posting tail
-   script bridges the sensor output into Splunk.
+## What still needs the live box
+
+The pieces are built; what is unproven needs a Docker host to confirm:
+
+1. **Sysmon-for-Linux actually loading.** It uses eBPF and needs kernel access (hence the
+   privileged overlay) plus a matching host kernel. On Docker Desktop that is the LinuxKit
+   VM kernel, which may or may not carry the BTF/eBPF support Sysmon wants. If it will not
+   load, the victim needs to run on a real Linux host or VM instead. This is the main risk.
+2. **The journal identifier.** `forward` tails `journalctl ... -t Sysmon`; the exact syslog
+   identifier Sysmon-for-Linux writes under should be confirmed on the box (adjust the
+   `-t` value if events do not appear). The event parser itself is unit-tested against the
+   real XML shape.
+3. **First-run tuning.** Atomic tests vary in what they spawn; the discovery scenario
+   (`cat /etc/passwd`, `getent passwd`) is the simplest to confirm the loop with first.
 
 None of these are blockers in principle, but none are validated, so live mode stays
 honestly marked as in progress until a scenario fires end to end on a real lab.
