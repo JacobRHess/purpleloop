@@ -49,12 +49,12 @@ captured live or replayed from a fixture does not change how it is judged.
 
 | Path | Role |
 |------|------|
-| `src/purpleloop/models.py` | Typed scenario model loaded from YAML: `Scenario`, `Technique`, `Detection`, `Fixture`. Validates ATT&CK ids and that every path stays in the repo. |
+| `src/purpleloop/models.py` | Typed scenario model loaded from YAML: `Scenario`, `Technique`, `Detection`. Validates ATT&CK ids and that every path stays in the repo. |
 | `src/purpleloop/splunk.py` | `SplunkClient`: HEC event posting and REST search, no SDK. Adapted from the bots-hunts harness pattern. |
 | `src/purpleloop/emulate.py` | Runs an Atomic Red Team test in the victim container; returns the command(s) executed and the run window. |
 | `src/purpleloop/loop.py` | Orchestrates a scenario run across the five stages in either mode; returns a `RunResult`. |
 | `src/purpleloop/report.py` | Renders the coverage HTML and the Navigator layer from a `RunResult`. |
-| `src/purpleloop/cli.py` | `purpleloop list` and `purpleloop run` (run takes `--report` and `--layer`). |
+| `src/purpleloop/cli.py` | `purpleloop list`, `run`, and `coverage` (`run`/`coverage` write `--report` HTML and `--layer` Navigator). |
 | `lab/docker-compose.yml` | Splunk + Zeek + Suricata + Linux victim. |
 | `lab/splunk/` | indexes, HEC and monitor inputs, and `props.conf` (JSON field extraction). |
 | `scenarios/<id>/` | `scenario.yaml`, detection searches, and a telemetry `fixture.jsonl`. |
@@ -96,13 +96,20 @@ This project deliberately stands on the existing portfolio rather than rebuildin
 
 ## CI
 
-Today CI runs one offline **static** job: ruff, mypy, bandit, pip-audit, and the unit
-tests with a coverage gate (model loading, the Splunk client with the network faked,
-loop orchestration against a fake backend, report rendering). A **validate** job that
-boots Splunk in Docker, replays every scenario's fixture over HEC, runs the detections,
-and uploads the coverage report. It gates the build: all six scenarios must ingest,
-extract their fields, and fire as declared. This proves the fixture loop end to end, not
-just in unit tests. Live emulation is not run in CI; it is the operator's loop.
+CI runs two workflows.
+
+The **ci** workflow has a **static** job (ruff, mypy, bandit, pip-audit, and the unit
+tests with a coverage gate: model loading, the Splunk client with the network faked, loop
+orchestration against a fake backend, report rendering) and a **validate** job that boots
+Splunk in Docker, replays every scenario's fixture over HEC, runs the detections, and
+uploads the coverage report. The validate job gates the build: all eight scenarios must
+ingest, extract their fields, and fire as declared, which checks the fixture loop against
+a real engine. Live emulation is not run in CI; it is the operator's loop.
+
+The **security** workflow audits the GitHub Actions workflows with `zizmor` and scans the
+git history for secrets with `gitleaks`, complementing the `bandit` and `pip-audit` run in
+static. Third-party actions are pinned to commit SHAs and checkouts set
+`persist-credentials: false`.
 
 ## Why Linux-first
 

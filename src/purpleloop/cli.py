@@ -11,6 +11,7 @@ import argparse
 import sys
 from pathlib import Path
 
+from purpleloop.emulate import EmulationError
 from purpleloop.loop import RunResult, run_scenario
 from purpleloop.models import ScenarioError, list_scenarios, load_scenario
 from purpleloop.report import (
@@ -112,8 +113,9 @@ def main(argv: list[str] | None = None) -> int:
         print(f"splunk error: {exc}", file=sys.stderr)
         print("is the lab up? cd lab && docker compose up -d", file=sys.stderr)
         return 2
-    except NotImplementedError as exc:
-        print(str(exc), file=sys.stderr)
+    except EmulationError as exc:
+        print(f"emulation error: {exc}", file=sys.stderr)
+        print("is the victim provisioned with the atomics? (live mode only)", file=sys.stderr)
         return 3
 
 

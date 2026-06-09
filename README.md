@@ -12,8 +12,8 @@ so I can rerun it on demand.
 
 ![Lab coverage report: eight scenarios, every detection firing as expected, zero gaps](docs/img/coverage.png)
 
-The page above is the actual coverage report from a CI run: every push boots Splunk in
-Docker and replays all eight scenarios through it, so this is measured, not asserted.
+The page above is the actual coverage report from a CI run. Every push boots Splunk in
+Docker and replays all eight scenarios through it, so the report comes from a real run.
 
 ## The loop
 
@@ -64,7 +64,7 @@ uv run purpleloop run --scenario linux-discovery --mode fixture \
   --report coverage.html --layer coverage.json
 uv run purpleloop coverage --mode fixture \
   --report overview.html --layer overview.json   # every scenario, one combined view
-# live mode (emulate on the victim) lands in Phase 3
+# live mode runs the attack on the victim (needs the victim provisioned)
 ```
 
 ## Roadmap
@@ -73,8 +73,8 @@ uv run purpleloop coverage --mode fixture \
   `list` command, and the static CI gate. Done.
 - **Phase 2: the loop.** The Splunk HEC/REST client, a fixture-mode run that ingests the
   telemetry, runs the detection, and records what fired, plus the coverage HTML and the
-  ATT&CK Navigator layer. Done; the Splunk-in-Docker validate job is the next step, once
-  a live Splunk run confirms the example end to end.
+  ATT&CK Navigator layer. Done. A Splunk-in-Docker validate job replays every scenario
+  against a real Splunk on each push and gates the build.
 - **Phase 3: live emulation (in progress).** The `emulate` primitive (Invoke-AtomicTest
   over `docker exec`) and `run_live` (emulate -> windowed detect) are in. What remains is
   provisioning the victim with the atomics and Sysmon-for-Linux, proving a scenario live,
@@ -84,16 +84,15 @@ uv run purpleloop coverage --mode fixture \
 
 ## Status
 
-The loop is built and unit-tested end to end in fixture mode (Splunk and subprocess
-faked), across eight scenarios spanning discovery, persistence, privilege escalation,
-defense evasion, lateral movement, collection, C2, and exfiltration, and it renders both
-a per-run and a combined
-lab-wide coverage page and a Navigator layer. A CI `validate` job boots real Splunk in
-Docker on every push and runs the loop against it end to end: all six scenarios ingest
-over HEC, get their fields extracted via `props.conf`, fire their detections, and produce
-the uploaded coverage report. The fixture loop is verified end to end, not just in unit
-tests. Phase 3 (live emulation) is wired but needs the victim provisioned. See
-`docs/ARCHITECTURE.md`.
+The loop runs in fixture mode across eight scenarios spanning discovery, persistence,
+privilege escalation, defense evasion, lateral movement, collection, C2, and
+exfiltration, and it renders a per-run and a combined lab-wide coverage page plus an
+ATT&CK Navigator layer. A CI `validate` job boots real Splunk in Docker on every push and
+replays all eight scenarios through it: they ingest over HEC, get their fields extracted
+via `props.conf`, and fire their detections, so each commit checks the fixture loop
+against a real engine. A separate `security` workflow audits the GitHub Actions workflows
+with zizmor and scans for committed secrets with gitleaks. Phase 3 (live emulation) is
+wired but needs the victim provisioned. See `docs/ARCHITECTURE.md`.
 
 ## License
 
