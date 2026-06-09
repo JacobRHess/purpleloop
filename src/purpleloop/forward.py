@@ -15,6 +15,7 @@ from __future__ import annotations
 import re
 import subprocess  # nosec B404
 from collections.abc import Iterator
+from datetime import UTC, datetime
 from typing import Any
 
 from purpleloop.splunk import SplunkClient
@@ -24,6 +25,14 @@ _DATA_RE = re.compile(r'<Data Name="([^"]+)">([^<]*)</Data>')
 # The fields the host detections actually use. Everything else is dropped to stay close to
 # the committed fixture schema.
 _KEEP = ("Image", "CommandLine", "User", "CurrentDirectory", "ParentImage", "ParentCommandLine")
+
+
+def _utc_to_epoch(utc: str) -> float | None:
+    try:
+        dt = datetime.strptime(utc.strip(), "%Y-%m-%d %H:%M:%S.%f")
+    except ValueError:
+        return None
+    return dt.replace(tzinfo=UTC).timestamp()
 
 
 def parse_sysmon_event(raw: str) -> dict[str, Any] | None:
@@ -36,11 +45,19 @@ def parse_sysmon_event(raw: str) -> dict[str, Any] | None:
     for key in _KEEP:
         if key in data:
             event[key] = data[key]
+    # Stamp the event with Sysmon's own UtcTime so it lands in the right window in Splunk,
+    # not the (possibly later) time the forwarder happens to post it.
+    if "UtcTime" in data:
+        epoch = _utc_to_epoch(data["UtcTime"])
+        if epoch is not None:
+            event["_time"] = epoch
     return event
 
 
 def _journal_lines(container: str) -> Iterator[str]:
-    argv = ["docker", "exec", container, "journalctl", "-f", "-o", "cat", "-t", "Sysmon"]
+    # -n 0: follow only new events, do not replay the journal's backlog (which would post
+    # a flood with late timestamps and swamp a live run's detection window).
+    argv = ["docker", "exec", container, "journalctl", "-f", "-n", "0", "-o", "cat", "-t", "sysmon"]
     proc = subprocess.Popen(  # noqa: S603 - fixed argv, container name only  # nosec B603
         argv, stdout=subprocess.PIPE, text=True
     )
