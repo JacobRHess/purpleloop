@@ -89,12 +89,10 @@ jobs:
           from purpleloop.splunk import SplunkClient, SplunkConfig
           c = SplunkClient(SplunkConfig(password="Purpleloop_dev_2026"))
           queries = [
-              "| tstats count where index=* by index",
-              'index=host sourcetype="sysmon:linux" | stats count by sourcetype',
-              'index=host sourcetype="sysmon:linux" EventID=1 | eval cmd=lower(CommandLine) | table cmd',
-              'index=host sourcetype="sysmon:linux" EventID=1 | eval cmd=lower(CommandLine) | where match(cmd, "/etc/(passwd|shadow)") | stats count',
-              'index=host sourcetype="sysmon:linux" EventID=1 | eval cmd=lower(CommandLine) | where like(cmd, "%/etc/passwd%") | stats count',
-              'index=zeek sourcetype="zeek:json" | table query orig_bytes src_ip | head 10',
+              'index=host sourcetype="sysmon:linux" | stats count by EventID',
+              'index=host sourcetype="sysmon:linux" | eval d=strftime(_time,"%Y-%m-%d %H:%M") | stats count by d',
+              'index=host sourcetype="sysmon:linux" | table _time EventID CommandLine | head 20',
+              'index=zeek sourcetype="zeek:json" | stats count by src_ip',
           ]
           for q in queries:
               print("Q:", q)
