@@ -1,0 +1,22 @@
+# A negative test. Normal admin and browsing activity that must NOT trip the detections.
+# It reuses the real dns-c2 and discovery searches against benign telemetry, so it proves
+# those detections are specific (no false positives), not just that they fire on attacks.
+# Per-scenario time-window isolation is what lets this run in the same indexes as the
+# malicious scenarios without seeing their events.
+id: benign-baseline
+title: Benign baseline (nothing should fire)
+techniques:
+  - attack: T1071.004
+    domain: network
+    detection:
+      name: dns_long_query_benign
+      search: ../dns-c2/detections/dns_long_query.spl
+      expect: silent
+    fixture: fixtures/benign_dns.jsonl
+  - attack: T1087.001
+    domain: host
+    detection:
+      name: local_account_enum_benign
+      search: ../linux-discovery/detections/local_account_enum.spl
+      expect: silent
+    fixture: fixtures/benign_host.jsonl

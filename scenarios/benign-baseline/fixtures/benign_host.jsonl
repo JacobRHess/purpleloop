@@ -1,0 +1,4 @@
+{"_time": 0, "sourcetype": "sysmon:linux", "host": "victim01", "EventID": 1, "User": "analyst", "Image": "/usr/bin/whoami", "CommandLine": "whoami"}
+{"_time": 0, "sourcetype": "sysmon:linux", "host": "victim01", "EventID": 1, "User": "analyst", "Image": "/usr/bin/ls", "CommandLine": "ls -la /home/analyst"}
+{"_time": 0, "sourcetype": "sysmon:linux", "host": "victim01", "EventID": 1, "User": "analyst", "Image": "/usr/bin/cat", "CommandLine": "cat /etc/hostname"}
+{"_time": 0, "sourcetype": "sysmon:linux", "host": "victim01", "EventID": 1, "User": "analyst", "Image": "/usr/bin/id", "CommandLine": "id"}

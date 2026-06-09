@@ -36,6 +36,7 @@ def test_list_scenarios_finds_the_examples():
         "lateral-movement-ssh",
         "data-collection",
         "suricata-exploit",
+        "benign-baseline",
     ):
         assert expected in ids
 
@@ -45,10 +46,16 @@ def test_suricata_scenario_uses_the_index_override():
     assert scenario.techniques[0].index == "suricata"
 
 
+def test_benign_baseline_expects_silence():
+    scenario = load_scenario(SCENARIOS, "benign-baseline")
+    assert scenario.techniques
+    assert all(t.detection.expect is Expect.SILENT for t in scenario.techniques)
+
+
 def test_every_scenario_loads_cleanly():
     # Guards against a committed scenario.yaml that the model would reject.
     scenarios = list_scenarios(SCENARIOS)
-    assert len(scenarios) >= 9
+    assert len(scenarios) >= 10
     for scenario in scenarios:
         assert scenario.techniques
         for tech in scenario.techniques:
