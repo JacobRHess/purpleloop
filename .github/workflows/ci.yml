@@ -82,25 +82,6 @@ jobs:
           uv run purpleloop coverage --mode fixture \
             --splunk-password Purpleloop_dev_2026 \
             --report coverage.html --layer coverage.json
-      - name: Diagnose live Splunk (temporary)
-        if: always()
-        run: |
-          uv run python - <<'PY'
-          from purpleloop.splunk import SplunkClient, SplunkConfig
-          c = SplunkClient(SplunkConfig(password="Purpleloop_dev_2026"))
-          queries = [
-              'index=host sourcetype="sysmon:linux" | stats count by EventID',
-              'index=host sourcetype="sysmon:linux" | eval d=strftime(_time,"%Y-%m-%d %H:%M") | stats count by d',
-              'index=host sourcetype="sysmon:linux" | table _time EventID CommandLine | head 20',
-              'index=zeek sourcetype="zeek:json" | stats count by src_ip',
-          ]
-          for q in queries:
-              print("Q:", q)
-              try:
-                  print("  ->", c.search(q)[:12])
-              except Exception as exc:
-                  print("  !!", exc)
-          PY
       - name: Upload the coverage report
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
