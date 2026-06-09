@@ -1,5 +1,7 @@
 # purpleloop
 
+[![CI](https://github.com/JacobRHess/purpleloop/actions/workflows/ci.yml/badge.svg)](https://github.com/JacobRHess/purpleloop/actions/workflows/ci.yml)
+
 A closed-loop purple-team detection lab. It emulates an ATT&CK technique, captures
 the host and network telemetry the attack produces, ships it to Splunk, replays the
 detections, and reports which ones fired. The whole loop runs on one machine.
@@ -7,6 +9,11 @@ detections, and reports which ones fired. The whole loop runs on one machine.
 I run the attack, collect whatever telemetry it actually generates, and measure how
 much of it my detections catch. Every run regenerates that coverage from live results,
 so I can rerun it on demand.
+
+![Lab coverage report: eight scenarios, every detection firing as expected, zero gaps](docs/img/coverage.png)
+
+The page above is the actual coverage report from a CI run: every push boots Splunk in
+Docker and replays all eight scenarios through it, so this is measured, not asserted.
 
 ## The loop
 
