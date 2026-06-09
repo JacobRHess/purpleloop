@@ -11,22 +11,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from purpleloop.attack import tactic_for
 from purpleloop.models import Expect, Scenario
-
-# The ATT&CK tactic each technique in the lab belongs to. A real deployment would pull this
-# from the ATT&CK STIX data; the lab only uses a handful, so they are mapped directly. Used
-# to annotate every generated alert with its technique and tactic.
-_TACTIC: dict[str, str] = {
-    "T1190": "Initial Access",
-    "T1087.001": "Discovery",
-    "T1053.003": "Persistence",
-    "T1548.001": "Privilege Escalation",
-    "T1070.002": "Defense Evasion",
-    "T1021.004": "Lateral Movement",
-    "T1560.001": "Collection",
-    "T1071.004": "Command and Control",
-    "T1048.003": "Exfiltration",
-}
 
 _APP_CONF = """\
 [install]
@@ -93,7 +79,7 @@ _DASHBOARD = """\
 
 def _enriched_search(search: str, attack: str) -> str:
     one_line = " ".join(search.split())
-    tactic = _TACTIC.get(attack, "Unknown")
+    tactic = tactic_for(attack)
     return f'{one_line} | eval mitre_technique="{attack}", mitre_tactic="{tactic}"'
 
 
