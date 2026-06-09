@@ -2,7 +2,7 @@
 #   cd lab && LAB_IFACE=<iface> docker compose up -d
 #   Splunk UI: http://localhost:8000  (admin / ${SPLUNK_PASSWORD:-changeme})
 # Sensors write JSON into ./data, which Splunk monitors via inputs.conf. Host
-# telemetry from the victim (Sysmon-for-Linux + auditd) is wired up in Phase 2.
+# telemetry from the victim (Sysmon-for-Linux + auditd) is wired up in Phase 3.
 services:
   splunk:
     image: splunk/splunk:9.4.2
@@ -12,9 +12,11 @@ services:
       SPLUNK_PASSWORD: "${SPLUNK_PASSWORD:-changeme}"
       SPLUNK_HEC_TOKEN: "00000000-0000-0000-0000-000000000000"
     ports:
-      - "8000:8000"   # web
-      - "8088:8088"   # HEC
-      - "8089:8089"   # management / REST
+      # Bound to localhost: the lab Splunk uses a weak dev password, so it must not be
+      # reachable from the rest of the network.
+      - "127.0.0.1:8000:8000"   # web
+      - "127.0.0.1:8088:8088"   # HEC
+      - "127.0.0.1:8089:8089"   # management / REST
     volumes:
       - ./splunk/indexes.conf:/opt/splunk/etc/system/local/indexes.conf:ro
       - ./splunk/inputs.conf:/opt/splunk/etc/system/local/inputs.conf:ro
@@ -31,7 +33,7 @@ services:
     working_dir: /zeek-logs
 
   suricata:
-    image: jasonish/suricata:latest
+    image: jasonish/suricata:7.0.7
     container_name: pl-suricata
     network_mode: host
     command: ["-i", "${LAB_IFACE:-eth0}"]
@@ -43,4 +45,4 @@ services:
     container_name: pl-victim
     command: ["sleep", "infinity"]
     cap_add:
-      - SYS_PTRACE   # Phase 2: Sysmon-for-Linux + auditd, forwarding host events to Splunk
+      - SYS_PTRACE   # Phase 3: Sysmon-for-Linux + auditd, forwarding host events to Splunk
