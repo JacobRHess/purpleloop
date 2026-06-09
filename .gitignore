@@ -10,6 +10,12 @@ build/
 .coverage
 htmlcov/
 coverage.html
+coverage.json
+overview.html
+overview.json
+
+# generated Splunk app (from `purpleloop build-app`)
+purpleloop_app/
 
 # lab runtime data (sensor output, Splunk volumes)
 lab/data/

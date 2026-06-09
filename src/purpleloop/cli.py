@@ -11,6 +11,7 @@ import argparse
 import sys
 from pathlib import Path
 
+from purpleloop.app import build_app, render_savedsearches
 from purpleloop.emulate import EmulationError
 from purpleloop.loop import RunResult, run_scenario
 from purpleloop.models import ScenarioError, list_scenarios, load_scenario
@@ -85,6 +86,14 @@ def _cmd_coverage(args: argparse.Namespace) -> int:
     return 0 if all(run.passed for run in runs) else 1
 
 
+def _cmd_build_app(args: argparse.Namespace) -> int:
+    scenarios = list_scenarios(_scenarios_root())
+    out = build_app(scenarios, args.out)
+    count = render_savedsearches(scenarios).count("[purpleloop - ")
+    print(f"wrote Splunk app to {out} ({count} detection alerts)")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="purpleloop")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -100,6 +109,8 @@ def main(argv: list[str] | None = None) -> int:
     cov.add_argument("--report", type=Path, help="write the combined coverage HTML here")
     cov.add_argument("--layer", type=Path, help="write the combined Navigator layer here")
     cov.add_argument("--splunk-password", default="changeme")
+    app = sub.add_parser("build-app", help="generate the installable Splunk app from the scenarios")
+    app.add_argument("--out", type=Path, default=Path("purpleloop_app"))
 
     args = parser.parse_args(argv)
     try:
@@ -107,6 +118,8 @@ def main(argv: list[str] | None = None) -> int:
             return _cmd_list()
         if args.command == "coverage":
             return _cmd_coverage(args)
+        if args.command == "build-app":
+            return _cmd_build_app(args)
         return _cmd_run(args)
     except ScenarioError as exc:
         print(f"scenario error: {exc}", file=sys.stderr)

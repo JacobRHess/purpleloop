@@ -35,6 +35,12 @@ def test_unknown_command_exits_nonzero():
     assert exc.value.code != 0
 
 
+def test_build_app_command(tmp_path):
+    out = tmp_path / "app"
+    assert cli.main(["build-app", "--out", str(out)]) == 0
+    assert (out / "default" / "savedsearches.conf").is_file()
+
+
 def test_run_writes_report_and_layer(tmp_path, monkeypatch):
     from purpleloop.loop import RunResult, TechniqueResult
     from purpleloop.models import Domain, Expect

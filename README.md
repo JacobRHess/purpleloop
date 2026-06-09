@@ -38,6 +38,8 @@ was a gap. That record is the product.
 - **scenarios/** ATT&CK techniques as code: an emulation spec, the detection(s) that
   should catch it, and a telemetry fixture for CI.
 - **Coverage report + ATT&CK Navigator layer** generated from the run results.
+- **A deployable Splunk app** (`purpleloop build-app`) generated from the scenarios: each
+  detection as a scheduled alert, plus a coverage dashboard, installable into Splunk.
 
 ## Two modes
 
@@ -64,6 +66,7 @@ uv run purpleloop run --scenario linux-discovery --mode fixture \
   --report coverage.html --layer coverage.json
 uv run purpleloop coverage --mode fixture \
   --report overview.html --layer overview.json   # every scenario, one combined view
+uv run purpleloop build-app --out purpleloop_app # detections as a deployable Splunk app
 # live mode runs the attack on the victim (needs the victim provisioned)
 ```
 
