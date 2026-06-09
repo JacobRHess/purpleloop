@@ -1,0 +1,24 @@
+title: Linux setuid or setgid bit set on a file
+id: a1b2c3d4-0003-4000-8000-000000000003
+status: experimental
+description: A chmod that sets the setuid or setgid bit, a common privilege-escalation step.
+references:
+  - https://attack.mitre.org/techniques/T1548/001/
+author: Jacob Hess
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  selection:
+    EventID: 1
+    CommandLine|re: 'chmod\s+([0-7]?[4-7][0-7]{3}|u\+s|g\+s|\+s)\b'
+  condition: selection
+fields:
+  - CommandLine
+  - User
+falsepositives:
+  - Legitimate installers that need a setuid helper
+level: high
+tags:
+  - attack.privilege_escalation
+  - attack.t1548.001

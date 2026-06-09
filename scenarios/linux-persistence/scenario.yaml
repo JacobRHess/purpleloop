@@ -7,6 +7,6 @@ techniques:
     domain: host
     detection:
       name: linux_cron_persistence
-      search: detections/cron_persistence.spl
+      search: detections/cron_persistence.yml
       expect: fires
     fixture: fixtures/cron_persistence.jsonl

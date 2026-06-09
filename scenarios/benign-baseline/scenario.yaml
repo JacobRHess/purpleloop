@@ -17,6 +17,6 @@ techniques:
     domain: host
     detection:
       name: local_account_enum_benign
-      search: ../linux-discovery/detections/local_account_enum.spl
+      search: ../linux-discovery/detections/local_account_enum.yml
       expect: silent
     fixture: fixtures/benign_host.jsonl

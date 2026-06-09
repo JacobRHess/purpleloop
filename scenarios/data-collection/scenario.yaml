@@ -7,6 +7,6 @@ techniques:
     domain: host
     detection:
       name: archive_staging
-      search: detections/archive_staging.spl
+      search: detections/archive_staging.yml
       expect: fires
     fixture: fixtures/archive_staging.jsonl

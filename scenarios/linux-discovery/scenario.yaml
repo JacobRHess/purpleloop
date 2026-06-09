@@ -8,6 +8,6 @@ techniques:
     domain: host
     detection:
       name: linux_local_account_enumeration
-      search: detections/local_account_enum.spl
+      search: detections/local_account_enum.yml
       expect: fires
     fixture: fixtures/local_account_enum.jsonl

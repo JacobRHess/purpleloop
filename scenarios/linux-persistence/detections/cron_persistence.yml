@@ -1,0 +1,27 @@
+title: Linux cron persistence
+id: a1b2c3d4-0002-4000-8000-000000000002
+status: experimental
+description: Modification of cron through crontab or the cron directories.
+references:
+  - https://attack.mitre.org/techniques/T1053/003/
+author: Jacob Hess
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  selection:
+    EventID: 1
+    CommandLine|contains:
+      - 'crontab -'
+      - '/etc/cron'
+      - '/var/spool/cron/'
+  condition: selection
+fields:
+  - CommandLine
+  - User
+falsepositives:
+  - Configuration management installing scheduled jobs
+level: medium
+tags:
+  - attack.persistence
+  - attack.t1053.003

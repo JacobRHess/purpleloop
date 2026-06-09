@@ -1,0 +1,30 @@
+title: Linux local account enumeration
+id: a1b2c3d4-0001-4000-8000-000000000001
+status: experimental
+description: Reads of local account files or use of account enumeration utilities.
+references:
+  - https://attack.mitre.org/techniques/T1087/001/
+author: Jacob Hess
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  selection:
+    EventID: 1
+    CommandLine|contains:
+      - '/etc/passwd'
+      - '/etc/shadow'
+      - 'getent passwd'
+      - 'getent shadow'
+      - 'lastlog'
+      - 'compgen -u'
+  condition: selection
+fields:
+  - CommandLine
+  - User
+falsepositives:
+  - Administrative account audits
+level: medium
+tags:
+  - attack.discovery
+  - attack.t1087.001

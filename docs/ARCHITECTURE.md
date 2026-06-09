@@ -41,8 +41,9 @@ captured live or replayed from a fixture does not change how it is judged.
    are not file-monitored; fixture mode uses it for everything, replaying the committed
    JSONL stamped into a per-scenario time window so each detection only sees its own run's
    events, never another scenario sharing the same index.
-4. **detect** runs each technique's Splunk search over the run window via the REST API
-   and records the hit count.
+4. **detect** converts the technique's Sigma rule to SPL (`sigma.py`), runs it over the run
+   window via the REST API, and records the hit count. Detections whose logic needs
+   aggregation Sigma does not express stay as native `.spl` and are run as-is.
 5. **report** turns the per-technique results into a coverage page and an ATT&CK
    Navigator layer, scored by host and network coverage.
 
@@ -54,6 +55,7 @@ captured live or replayed from a fixture does not change how it is judged.
 | `src/purpleloop/splunk.py` | `SplunkClient`: HEC event posting and REST search, no SDK. Adapted from the bots-hunts harness pattern. |
 | `src/purpleloop/emulate.py` | Runs an Atomic Red Team test in the victim container; returns the command(s) executed and the run window. |
 | `src/purpleloop/loop.py` | Orchestrates a scenario run across the five stages in either mode; returns a `RunResult`. |
+| `src/purpleloop/sigma.py` | Converts a detection's Sigma rule to Splunk SPL, mapping each logsource to its index and sourcetype. |
 | `src/purpleloop/report.py` | Renders the coverage HTML and the Navigator layer from a `RunResult`. |
 | `src/purpleloop/app.py` | Generates an installable Splunk app from the scenarios: each detection as a scheduled saved-search alert, plus a coverage dashboard. |
 | `src/purpleloop/cli.py` | `purpleloop list`, `run`, and `coverage` (`run`/`coverage` write `--report` HTML and `--layer` Navigator). |
@@ -85,10 +87,11 @@ are closed enums. This is the same posture as the `flipperdetect` manifest loade
 ## Adding a scenario
 
 1. Create `scenarios/<id>/scenario.yaml`, where `id` matches the directory name.
-2. Write the detection at `detections/<name>.spl` and a telemetry fixture at
-   `fixtures/<name>.jsonl` (one JSON event per line, with flat fields matching what a
-   Splunk TA would normalise, e.g. `src_ip`, `CommandLine`). Fixtures can reuse another
-   scenario's detection by relative path; the benign baseline does this.
+2. Write the detection as a Sigma rule at `detections/<name>.yml` (or a native
+   `detections/<name>.spl` if the logic needs aggregation Sigma cannot express), and a
+   telemetry fixture at `fixtures/<name>.jsonl` (one JSON event per line, with flat fields
+   matching what a Splunk TA would normalise, e.g. `src_ip`, `CommandLine`). A scenario can
+   reuse another scenario's detection by relative path; the benign baseline does this.
 3. Set `expect: fires` for a detection that should trigger, or `silent` for a benign case.
    Use the `index` override for a non-default sourcetype (the Suricata scenario does).
 4. `uv run pytest` checks it loads; `purpleloop coverage --mode fixture` runs it against
