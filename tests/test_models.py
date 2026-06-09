@@ -33,6 +33,8 @@ def test_list_scenarios_finds_the_examples():
         "data-exfil",
         "linux-privesc",
         "linux-defense-evasion",
+        "lateral-movement-ssh",
+        "data-collection",
     ):
         assert expected in ids
 
@@ -40,7 +42,7 @@ def test_list_scenarios_finds_the_examples():
 def test_every_scenario_loads_cleanly():
     # Guards against a committed scenario.yaml that the model would reject.
     scenarios = list_scenarios(SCENARIOS)
-    assert len(scenarios) >= 6
+    assert len(scenarios) >= 8
     for scenario in scenarios:
         assert scenario.techniques
         for tech in scenario.techniques:

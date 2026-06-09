@@ -1,0 +1,5 @@
+{"_time": 1717804000, "sourcetype": "zeek:json", "uid": "Cssh01", "src_ip": "10.0.0.5", "dest_ip": "10.0.0.11", "dest_port": 22, "proto": "tcp", "service": "ssh"}
+{"_time": 1717804020, "sourcetype": "zeek:json", "uid": "Cssh02", "src_ip": "10.0.0.5", "dest_ip": "10.0.0.12", "dest_port": 22, "proto": "tcp", "service": "ssh"}
+{"_time": 1717804040, "sourcetype": "zeek:json", "uid": "Cssh03", "src_ip": "10.0.0.5", "dest_ip": "10.0.0.13", "dest_port": 22, "proto": "tcp", "service": "ssh"}
+{"_time": 1717804060, "sourcetype": "zeek:json", "uid": "Cssh04", "src_ip": "10.0.0.5", "dest_ip": "10.0.0.14", "dest_port": 22, "proto": "tcp", "service": "ssh"}
+{"_time": 1717804200, "sourcetype": "zeek:json", "uid": "Cssh05", "src_ip": "10.0.0.9", "dest_ip": "10.0.0.11", "dest_port": 22, "proto": "tcp", "service": "ssh"}

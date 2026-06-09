@@ -1,0 +1,3 @@
+index=zeek sourcetype="zeek:json" (service="ssh" OR dest_port=22)
+| stats dc(dest_ip) as targets values(dest_ip) as hosts by src_ip
+| where targets >= 3

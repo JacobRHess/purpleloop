@@ -1,0 +1,12 @@
+# Lateral movement: one host opening SSH to several internal hosts (internal spread).
+id: lateral-movement-ssh
+title: SSH lateral movement (internal fan-out)
+techniques:
+  - attack: T1021.004            # Remote Services: SSH
+    atomic: "T1021.004-1"
+    domain: network
+    detection:
+      name: ssh_internal_fanout
+      search: detections/ssh_fanout.spl
+      expect: fires
+    fixture: fixtures/ssh_fanout.jsonl
