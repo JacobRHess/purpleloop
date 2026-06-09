@@ -13,6 +13,21 @@ from pathlib import Path
 
 from purpleloop.models import Expect, Scenario
 
+# The ATT&CK tactic each technique in the lab belongs to. A real deployment would pull this
+# from the ATT&CK STIX data; the lab only uses a handful, so they are mapped directly. Used
+# to annotate every generated alert with its technique and tactic.
+_TACTIC: dict[str, str] = {
+    "T1190": "Initial Access",
+    "T1087.001": "Discovery",
+    "T1053.003": "Persistence",
+    "T1548.001": "Privilege Escalation",
+    "T1070.002": "Defense Evasion",
+    "T1021.004": "Lateral Movement",
+    "T1560.001": "Collection",
+    "T1071.004": "Command and Control",
+    "T1048.003": "Exfiltration",
+}
+
 _APP_CONF = """\
 [install]
 is_configured = 0
@@ -76,11 +91,16 @@ _DASHBOARD = """\
 """
 
 
-def _saved_search(name: str, search: str, description: str) -> str:
+def _enriched_search(search: str, attack: str) -> str:
     one_line = " ".join(search.split())
+    tactic = _TACTIC.get(attack, "Unknown")
+    return f'{one_line} | eval mitre_technique="{attack}", mitre_tactic="{tactic}"'
+
+
+def _saved_search(name: str, search: str, description: str) -> str:
     return (
         f"[purpleloop - {name}]\n"
-        f"search = {one_line}\n"
+        f"search = {search}\n"
         f"description = {description}\n"
         "cron_schedule = */10 * * * *\n"
         "enableSched = 1\n"
@@ -100,7 +120,9 @@ def render_savedsearches(scenarios: list[Scenario]) -> str:
     stanzas = [
         _saved_search(
             technique.detection.name,
-            technique.detection.search.read_text(encoding="utf-8"),
+            _enriched_search(
+                technique.detection.search.read_text(encoding="utf-8"), technique.attack
+            ),
             f"{scenario.title} ({technique.attack})",
         )
         for scenario in scenarios

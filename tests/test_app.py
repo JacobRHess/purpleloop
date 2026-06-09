@@ -36,6 +36,13 @@ def test_searches_are_single_line():
     assert len(search_lines) == _attack_detections()
 
 
+def test_alerts_are_annotated_with_attack_metadata():
+    conf = render_savedsearches(list_scenarios(SCENARIOS))
+    assert 'mitre_technique="T1087.001"' in conf
+    assert 'mitre_tactic="Discovery"' in conf
+    assert "Unknown" not in conf  # every attack technique maps to a real tactic
+
+
 def test_build_app_writes_a_loadable_layout(tmp_path):
     out = build_app(list_scenarios(SCENARIOS), tmp_path / "purpleloop_app")
     assert (out / "default" / "app.conf").is_file()

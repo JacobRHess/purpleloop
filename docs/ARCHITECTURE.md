@@ -82,6 +82,19 @@ The model treats this as untrusted input: ATT&CK ids are format-checked, every
 referenced path is resolved and required to live inside the repo, and `domain`/`expect`
 are closed enums. This is the same posture as the `flipperdetect` manifest loader.
 
+## Adding a scenario
+
+1. Create `scenarios/<id>/scenario.yaml`, where `id` matches the directory name.
+2. Write the detection at `detections/<name>.spl` and a telemetry fixture at
+   `fixtures/<name>.jsonl` (one JSON event per line, with flat fields matching what a
+   Splunk TA would normalise, e.g. `src_ip`, `CommandLine`). Fixtures can reuse another
+   scenario's detection by relative path; the benign baseline does this.
+3. Set `expect: fires` for a detection that should trigger, or `silent` for a benign case.
+   Use the `index` override for a non-default sourcetype (the Suricata scenario does).
+4. `uv run pytest` checks it loads; `purpleloop coverage --mode fixture` runs it against
+   the lab. CI replays every scenario against real Splunk, so a new one is validated on
+   push, and `purpleloop build-app` picks up any `fires` detection as an alert.
+
 ## Reuse from the portfolio
 
 This project deliberately stands on the existing portfolio rather than rebuilding it:
