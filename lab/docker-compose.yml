@@ -1,6 +1,6 @@
 # purpleloop lab: Splunk + Zeek + Suricata + a Linux victim.
 #   cd lab && LAB_IFACE=<iface> docker compose up -d
-#   Splunk UI: http://localhost:8000  (admin / ${SPLUNK_PASSWORD:-changeme})
+#   Splunk UI: http://localhost:8000  (admin / ${SPLUNK_PASSWORD:-Purpleloop_dev_2026})
 # Sensors write JSON into ./data, which Splunk monitors via inputs.conf. Host
 # telemetry from the victim (Sysmon-for-Linux + auditd) is wired up in Phase 3.
 services:
@@ -9,18 +9,20 @@ services:
     container_name: pl-splunk
     environment:
       SPLUNK_START_ARGS: "--accept-license"
-      SPLUNK_PASSWORD: "${SPLUNK_PASSWORD:-changeme}"
+      # Strong by default: Splunk rejects common passwords like "changeme" at boot.
+      SPLUNK_PASSWORD: "${SPLUNK_PASSWORD:-Purpleloop_dev_2026}"
       SPLUNK_HEC_TOKEN: "00000000-0000-0000-0000-000000000000"
     ports:
       # Bound to localhost: the lab Splunk uses a weak dev password, so it must not be
       # reachable from the rest of the network.
-      - "127.0.0.1:8000:8000"   # web
-      - "127.0.0.1:8088:8088"   # HEC
-      - "127.0.0.1:8089:8089"   # management / REST
+      - "127.0.0.1:${PL_WEB_PORT:-8000}:8000"   # web
+      - "127.0.0.1:${PL_HEC_PORT:-8088}:8088"   # HEC
+      - "127.0.0.1:${PL_API_PORT:-8089}:8089"   # management / REST
     volumes:
-      - ./splunk/indexes.conf:/opt/splunk/etc/system/local/indexes.conf:ro
-      - ./splunk/inputs.conf:/opt/splunk/etc/system/local/inputs.conf:ro
-      - ./splunk/props.conf:/opt/splunk/etc/system/local/props.conf:ro
+      # Mount the confs as an app's local dir (not system/local, and not read-only): the
+      # image's first-boot provisioning chowns /opt/splunk, which fails on a read-only
+      # mount and stops Splunk from starting.
+      - ./splunk:/opt/splunk/etc/apps/purpleloop/local
       - ./data:/lab/data:ro
 
   zeek:
