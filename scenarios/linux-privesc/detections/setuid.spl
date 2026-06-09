@@ -1,4 +1,0 @@
-index=host sourcetype="sysmon:linux" EventID=1
-| eval cmd=lower(CommandLine)
-| where match(cmd, "chmod\s+([0-7]?[4-7][0-7]{3}|u\+s|g\+s|\+s)\b")
-| stats count min(_time) as first_seen values(cmd) as commands by host, User

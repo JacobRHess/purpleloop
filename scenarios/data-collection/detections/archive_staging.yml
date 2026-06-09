@@ -1,0 +1,27 @@
+title: Linux data staged in an archive
+id: a1b2c3d4-0005-4000-8000-000000000005
+status: experimental
+description: Creation of a tar, zip, or gzip archive, a common collection and staging step.
+references:
+  - https://attack.mitre.org/techniques/T1560/001/
+author: Jacob Hess
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  selection:
+    EventID: 1
+    CommandLine|contains:
+      - 'tar -c'
+      - 'zip -r'
+      - 'gzip '
+  condition: selection
+fields:
+  - CommandLine
+  - User
+falsepositives:
+  - Backups and build pipelines
+level: medium
+tags:
+  - attack.collection
+  - attack.t1560.001

@@ -14,6 +14,7 @@ from typing import Any
 
 from purpleloop.emulate import emulate
 from purpleloop.models import Domain, Expect, Scenario, Technique
+from purpleloop.sigma import detection_spl
 from purpleloop.splunk import SplunkClient
 
 # The lab index a domain's telemetry lands in by default, and therefore where its
@@ -73,7 +74,7 @@ def _load_fixture(technique: Technique) -> list[dict[str, Any]]:
 def _evaluate(
     technique: Technique, client: SplunkClient, earliest: str = "-10y", latest: str = "now"
 ) -> TechniqueResult:
-    rows = client.search(technique.detection.search.read_text(encoding="utf-8"), earliest, latest)
+    rows = client.search(detection_spl(technique.detection.search), earliest, latest)
     return TechniqueResult(
         attack=technique.attack,
         domain=technique.domain,

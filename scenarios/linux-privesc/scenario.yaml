@@ -7,6 +7,6 @@ techniques:
     domain: host
     detection:
       name: linux_setuid_bit_set
-      search: detections/setuid.spl
+      search: detections/setuid.yml
       expect: fires
     fixture: fixtures/setuid.jsonl

@@ -7,6 +7,6 @@ techniques:
     domain: host
     detection:
       name: linux_log_clearing
-      search: detections/clear_logs.spl
+      search: detections/clear_logs.yml
       expect: fires
     fixture: fixtures/clear_logs.jsonl

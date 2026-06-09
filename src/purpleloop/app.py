@@ -13,6 +13,7 @@ from pathlib import Path
 
 from purpleloop.attack import tactic_for
 from purpleloop.models import Expect, Scenario
+from purpleloop.sigma import detection_spl
 
 _APP_CONF = """\
 [install]
@@ -110,9 +111,7 @@ def render_savedsearches(scenarios: list[Scenario]) -> str:
     stanzas = [
         _saved_search(
             technique.detection.name,
-            _enriched_search(
-                technique.detection.search.read_text(encoding="utf-8"), technique.attack
-            ),
+            _enriched_search(detection_spl(technique.detection.search), technique.attack),
             f"{scenario.title} ({technique.attack})",
         )
         for scenario in scenarios
