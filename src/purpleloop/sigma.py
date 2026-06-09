@@ -48,7 +48,7 @@ def sigma_to_spl(rule_text: str) -> str:
     queries = SplunkBackend(processing_pipeline=_pipeline()).convert(
         SigmaCollection.from_yaml(rule_text)
     )
-    if not queries:
+    if not queries:  # pragma: no cover - a valid rule always yields a query; defensive only
         raise ValueError("Sigma rule produced no query")
     return str(queries[0])
 
