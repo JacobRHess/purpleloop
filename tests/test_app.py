@@ -1,0 +1,45 @@
+"""Splunk app generator. No Splunk, runs anywhere."""
+
+from __future__ import annotations
+
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+from purpleloop.app import build_app, render_savedsearches
+from purpleloop.models import list_scenarios
+
+ROOT = Path(__file__).resolve().parents[1]
+SCENARIOS = ROOT / "scenarios"
+
+
+def _attack_detections() -> int:
+    return sum(
+        1
+        for s in list_scenarios(SCENARIOS)
+        for t in s.techniques
+        if t.detection.expect.value == "fires"
+    )
+
+
+def test_one_alert_per_attack_detection():
+    conf = render_savedsearches(list_scenarios(SCENARIOS))
+    attack = _attack_detections()
+    assert attack >= 9
+    assert conf.count("[purpleloop - ") == attack  # benign (silent) detections are not alerts
+    assert "enableSched = 1" in conf
+
+
+def test_searches_are_single_line():
+    conf = render_savedsearches(list_scenarios(SCENARIOS))
+    search_lines = [line for line in conf.splitlines() if line.startswith("search = ")]
+    assert search_lines
+    assert len(search_lines) == _attack_detections()
+
+
+def test_build_app_writes_a_loadable_layout(tmp_path):
+    out = build_app(list_scenarios(SCENARIOS), tmp_path / "purpleloop_app")
+    assert (out / "default" / "app.conf").is_file()
+    assert (out / "metadata" / "default.meta").is_file()
+    assert (out / "default" / "savedsearches.conf").is_file()
+    dashboard = out / "default" / "data" / "ui" / "views" / "purpleloop_coverage.xml"
+    ET.fromstring(dashboard.read_text(encoding="utf-8"))  # noqa: S314 - our own generated file

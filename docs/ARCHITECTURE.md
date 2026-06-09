@@ -55,6 +55,7 @@ captured live or replayed from a fixture does not change how it is judged.
 | `src/purpleloop/emulate.py` | Runs an Atomic Red Team test in the victim container; returns the command(s) executed and the run window. |
 | `src/purpleloop/loop.py` | Orchestrates a scenario run across the five stages in either mode; returns a `RunResult`. |
 | `src/purpleloop/report.py` | Renders the coverage HTML and the Navigator layer from a `RunResult`. |
+| `src/purpleloop/app.py` | Generates an installable Splunk app from the scenarios: each detection as a scheduled saved-search alert, plus a coverage dashboard. |
 | `src/purpleloop/cli.py` | `purpleloop list`, `run`, and `coverage` (`run`/`coverage` write `--report` HTML and `--layer` Navigator). |
 | `lab/docker-compose.yml` | Splunk + Zeek + Suricata + Linux victim. |
 | `lab/splunk/` | indexes, HEC and monitor inputs, and `props.conf` (JSON field extraction). |
@@ -105,7 +106,9 @@ orchestration against a fake backend, report rendering) and a **validate** job t
 Splunk in Docker, replays every scenario's fixture over HEC, runs the detections, and
 uploads the coverage report. The validate job gates the build: every scenario must
 ingest, extract its fields, and behave as declared (the attack scenarios fire, the benign
-baseline stays silent), which checks the fixture loop against a real engine. Live emulation is not run in CI; it is the operator's loop.
+baseline stays silent), which checks the fixture loop against a real engine. It also
+builds the generated Splunk app, mounts it, and verifies the detections register as
+scheduled saved searches, so the app is known to install, not just to generate. Live emulation is not run in CI; it is the operator's loop.
 
 The **security** workflow audits the GitHub Actions workflows with `zizmor` and scans the
 git history for secrets with `gitleaks`, complementing the `bandit` and `pip-audit` run in

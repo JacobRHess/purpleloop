@@ -49,18 +49,22 @@ jobs:
           persist-credentials: false
       - uses: astral-sh/setup-uv@fac544c07dec837d0ccb6301d7b5580bf5edae39 # v8.2.0
       - run: uv sync --extra dev --frozen
+      - name: Build the Splunk app from the scenarios
+        run: uv run purpleloop build-app --out "$PWD/build/purpleloop_app"
       - name: Start Splunk
         shell: bash
         run: |
           set -euo pipefail
           # Mount the lab confs as an app's local dir, not into system/local, so the
           # image's first-boot provisioning (which manages system/local) is not blocked
-          # by read-only files.
+          # by read-only files. The generated app is mounted alongside so Splunk loads its
+          # saved searches at boot.
           docker run -d --name splunk \
             -p 8088:8088 -p 8089:8089 \
             -e SPLUNK_START_ARGS=--accept-license \
             -e SPLUNK_PASSWORD=Purpleloop_dev_2026 \
             -v "$PWD/lab/splunk:/opt/splunk/etc/apps/purpleloop/local" \
+            -v "$PWD/build/purpleloop_app:/opt/splunk/etc/apps/purpleloop_app" \
             splunk/splunk:9.4.2
       - name: Wait for Splunk
         shell: bash
@@ -81,6 +85,19 @@ jobs:
           uv run purpleloop coverage --mode fixture \
             --splunk-password Purpleloop_dev_2026 \
             --report coverage.html --layer coverage.json
+      - name: Verify the generated Splunk app installed
+        run: |
+          uv run python - <<'PY'
+          from purpleloop.splunk import SplunkClient, SplunkConfig
+
+          client = SplunkClient(SplunkConfig(password="Purpleloop_dev_2026"))
+          rows = client.search(
+              '| rest /services/saved/searches | search title="purpleloop - *" | stats count'
+          )
+          installed = int(rows[0]["count"]) if rows else 0
+          print("purpleloop saved searches installed:", installed)
+          assert installed >= 9, f"expected the detections installed as saved searches, got {installed}"
+          PY
       - name: Upload the coverage report
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
