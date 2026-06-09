@@ -30,7 +30,10 @@ Security tab) or email hess.jacobr@gmail.com. I aim to respond within a few days
   `persist-credentials: false`; workflow permissions are read-only.
 - The Splunk image that runs in CI and the victim base image are pinned by digest.
 - Dependencies are locked (`uv.lock`) and scanned with `pip-audit`; Dependabot proposes
-  updates weekly.
+  updates weekly. One advisory is accepted and tracked: CVE-2025-69872 in `diskcache`
+  (pulled transitively by pySigma) has no fixed version. pySigma only converts the repo's
+  own Sigma rules to SPL, so no untrusted input reaches diskcache. The ignore is removed
+  when a fix is published.
 - The source is scanned with `bandit` (no blanket skips).
 - The workflows are audited with `zizmor` (online checks enabled) and the git history with
   `gitleaks`.

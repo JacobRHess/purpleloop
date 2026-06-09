@@ -33,7 +33,10 @@ jobs:
       - name: Security scan (source)
         run: uv run bandit -c pyproject.toml -q -r src
       - name: Vulnerable dependency scan
-        run: uv run pip-audit --skip-editable
+        # CVE-2025-69872 is in diskcache, pulled transitively by pySigma, with no fixed
+        # version. pySigma only converts the repo's own Sigma rules, so no untrusted input
+        # reaches diskcache here. Documented in SECURITY.md; drop the ignore when a fix ships.
+        run: uv run pip-audit --skip-editable --ignore-vuln CVE-2025-69872
       - name: Tests with coverage gate
         run: uv run pytest -q --cov
 
