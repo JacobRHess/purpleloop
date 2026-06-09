@@ -9,12 +9,13 @@
 # docs/PHASE3.md for the open problems (eBPF in a container, telemetry schema).
 FROM ubuntu:24.04
 
-ENV DEBIAN_FRONTEND=noninteractive
+ENV DEBIAN_FRONTEND=noninteractive container=docker
 
-# Microsoft package repo, for PowerShell and Sysmon-for-Linux.
+# systemd (so Sysmon-for-Linux, which runs as a systemd service writing to journald, works)
+# plus the Microsoft repo for PowerShell and Sysmon-for-Linux.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
-        curl ca-certificates gnupg apt-transport-https procps git \
+        systemd systemd-sysv dbus curl ca-certificates gnupg apt-transport-https procps git \
     && curl -sSL https://packages.microsoft.com/keys/microsoft.asc \
         | gpg --dearmor -o /usr/share/keyrings/microsoft.gpg \
     && echo "deb [arch=amd64 signed-by=/usr/share/keyrings/microsoft.gpg] https://packages.microsoft.com/ubuntu/24.04/prod noble main" \
@@ -38,8 +39,7 @@ RUN git clone --depth 1 https://github.com/redcanaryco/atomic-red-team /tmp/art 
 
 COPY sysmon-config.xml /etc/sysmon-config.xml
 
-# NOTE: Sysmon-for-Linux needs systemd + journald, which this plain container lacks. To
-# capture host telemetry live the victim must run as a systemd container (or use a
-# foreground eBPF tracer). See docs/PHASE3.md. Emulation (docker exec ... Invoke-AtomicTest)
-# does not need systemd.
-CMD ["sleep", "infinity"]
+# Run systemd as PID 1 so Sysmon-for-Linux's service and journald come up. The live overlay
+# runs this privileged with the cgroup fs mounted; see docs/PHASE3.md.
+STOPSIGNAL SIGRTMIN+3
+CMD ["/sbin/init"]

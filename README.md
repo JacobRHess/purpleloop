@@ -67,7 +67,7 @@ uv run purpleloop run --scenario linux-discovery --mode fixture \
 uv run purpleloop coverage --mode fixture \
   --report overview.html --layer overview.json   # every scenario, one combined view
 uv run purpleloop build-app --out purpleloop_app # detections as a deployable Splunk app
-# live mode runs the attack on the victim (needs the victim provisioned)
+# live mode runs the real attack on the victim (see docs/PHASE3.md)
 ```
 
 ## Roadmap
@@ -78,12 +78,11 @@ uv run purpleloop build-app --out purpleloop_app # detections as a deployable Sp
   telemetry, runs the detection, and records what fired, plus the coverage HTML and the
   ATT&CK Navigator layer. Done. A Splunk-in-Docker validate job replays every scenario
   against a real Splunk on each push and gates the build.
-- **Phase 3: live emulation (in progress).** The `emulate` primitive (Invoke-AtomicTest
-  over `docker exec`) and `run_live` (emulate -> windowed detect) are in, and
-  `lab/victim/Dockerfile` provisions the atomics and Sysmon-for-Linux. What remains is
-  bringing the victim up and proving a scenario live, then the Flipper as a physical
-  vector and full recon -> C2 -> exfil chains. The design and open problems are written up
-  in [`docs/PHASE3.md`](docs/PHASE3.md).
+- **Phase 3: live emulation (working).** A scenario has run end to end in `--mode live`:
+  the real Atomic Red Team test fires in the systemd victim, Sysmon-for-Linux feeds Splunk
+  via `purpleloop forward`, and the detection fires in the emulation window. Still ahead:
+  more atomics wired to scenarios, the Flipper as a physical vector, and full
+  recon -> C2 -> exfil chains. The setup and recipe are in [`docs/PHASE3.md`](docs/PHASE3.md).
 - **Phase 4: coverage at scale.** A combined host + network Navigator layer across all
   scenarios, gap reporting, and a portfolio view of what the lab catches and misses.
 
@@ -98,8 +97,9 @@ false positives as well as catches. A CI `validate` job boots real Splunk in Doc
 every push and replays all ten scenarios through it: they ingest over HEC, get their
 fields extracted via `props.conf`, and behave as declared, so each commit checks the
 fixture loop against a real engine. A separate `security` workflow audits the GitHub Actions workflows
-with zizmor and scans for committed secrets with gitleaks. Phase 3 (live emulation) is
-wired but needs the victim provisioned. See `docs/ARCHITECTURE.md`.
+with zizmor and scans for committed secrets with gitleaks. Live mode (`--mode live`) has
+also run end to end on a real lab: a real Atomic Red Team test fires the detection through
+Sysmon-for-Linux. See `docs/ARCHITECTURE.md` and `docs/PHASE3.md`.
 
 ## License
 
