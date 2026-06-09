@@ -119,7 +119,10 @@ class SplunkClient:
         return [row for row in rows if isinstance(row, dict)]
 
     def count(self, index: str, earliest: str = "-10y", latest: str = "now") -> int:
-        rows = self.search(f"| tstats count where index={index}", earliest, latest)
+        # Use a raw search, not tstats: tstats reads the tsidx, which can report events
+        # before a raw search (and therefore a detection) can actually return them. The
+        # readiness check has to see what the detection will see.
+        rows = self.search(f"search index={index} | stats count", earliest, latest)
         if not rows:
             return 0
         try:
@@ -128,7 +131,7 @@ class SplunkClient:
             return 0
 
     def wait_for_count(
-        self, index: str, expected: int, timeout: float = 60.0, poll: float = 2.0
+        self, index: str, expected: int, timeout: float = 180.0, poll: float = 3.0
     ) -> None:
         """Wait until at least `expected` events are searchable in `index`.
 

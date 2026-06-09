@@ -1,7 +1,7 @@
-{"_time": 1717800100, "sourcetype": "zeek:json", "id.orig_h": "10.0.0.5", "id.resp_h": "10.0.0.53", "query": "a3f1c0de5b6079e2d4488acf1029bd66.tunnel.example.com", "qtype_name": "TXT"}
-{"_time": 1717800130, "sourcetype": "zeek:json", "id.orig_h": "10.0.0.5", "id.resp_h": "10.0.0.53", "query": "b7c2d1e0f9a8473625148bdc0f1e2a3b.tunnel.example.com", "qtype_name": "TXT"}
-{"_time": 1717800160, "sourcetype": "zeek:json", "id.orig_h": "10.0.0.5", "id.resp_h": "10.0.0.53", "query": "c1d2e3f405162738495a6b7c8d9e0f10.tunnel.example.com", "qtype_name": "TXT"}
-{"_time": 1717800190, "sourcetype": "zeek:json", "id.orig_h": "10.0.0.5", "id.resp_h": "10.0.0.53", "query": "d4e5f6071829303a4b5c6d7e8f90a1b2.tunnel.example.com", "qtype_name": "TXT"}
-{"_time": 1717800220, "sourcetype": "zeek:json", "id.orig_h": "10.0.0.5", "id.resp_h": "10.0.0.53", "query": "e7f8091a2b3c4d5e6f70819293a4b5c6.tunnel.example.com", "qtype_name": "TXT"}
-{"_time": 1717800250, "sourcetype": "zeek:json", "id.orig_h": "10.0.0.5", "id.resp_h": "10.0.0.53", "query": "fa0b1c2d3e4f50617283940a5b6c7d8e.tunnel.example.com", "qtype_name": "TXT"}
-{"_time": 1717800280, "sourcetype": "zeek:json", "id.orig_h": "10.0.0.9", "id.resp_h": "10.0.0.53", "query": "www.example.com", "qtype_name": "A"}
+{"_time": 1717800100, "sourcetype": "zeek:json", "src_ip": "10.0.0.5", "dest_ip": "10.0.0.53", "query": "a3f1c0de5b6079e2d4488acf1029bd66.tunnel.example.com", "qtype_name": "TXT"}
+{"_time": 1717800130, "sourcetype": "zeek:json", "src_ip": "10.0.0.5", "dest_ip": "10.0.0.53", "query": "b7c2d1e0f9a8473625148bdc0f1e2a3b.tunnel.example.com", "qtype_name": "TXT"}
+{"_time": 1717800160, "sourcetype": "zeek:json", "src_ip": "10.0.0.5", "dest_ip": "10.0.0.53", "query": "c1d2e3f405162738495a6b7c8d9e0f10.tunnel.example.com", "qtype_name": "TXT"}
+{"_time": 1717800190, "sourcetype": "zeek:json", "src_ip": "10.0.0.5", "dest_ip": "10.0.0.53", "query": "d4e5f6071829303a4b5c6d7e8f90a1b2.tunnel.example.com", "qtype_name": "TXT"}
+{"_time": 1717800220, "sourcetype": "zeek:json", "src_ip": "10.0.0.5", "dest_ip": "10.0.0.53", "query": "e7f8091a2b3c4d5e6f70819293a4b5c6.tunnel.example.com", "qtype_name": "TXT"}
+{"_time": 1717800250, "sourcetype": "zeek:json", "src_ip": "10.0.0.5", "dest_ip": "10.0.0.53", "query": "fa0b1c2d3e4f50617283940a5b6c7d8e.tunnel.example.com", "qtype_name": "TXT"}
+{"_time": 1717800280, "sourcetype": "zeek:json", "src_ip": "10.0.0.9", "dest_ip": "10.0.0.53", "query": "www.example.com", "qtype_name": "A"}

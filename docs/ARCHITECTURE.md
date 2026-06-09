@@ -100,9 +100,9 @@ Today CI runs one offline **static** job: ruff, mypy, bandit, pip-audit, and the
 tests with a coverage gate (model loading, the Splunk client with the network faked,
 loop orchestration against a fake backend, report rendering). A **validate** job that
 boots Splunk in Docker, replays every scenario's fixture over HEC, runs the detections,
-and uploads the coverage report runs too. That path is proven end to end (ingest, field
-extraction, a firing detection); it is non-gating while the remaining detections are
-tuned to the live engine. Live emulation is not run in CI; it is the operator's loop.
+and uploads the coverage report. It gates the build: all six scenarios must ingest,
+extract their fields, and fire as declared. This proves the fixture loop end to end, not
+just in unit tests. Live emulation is not run in CI; it is the operator's loop.
 
 ## Why Linux-first
 

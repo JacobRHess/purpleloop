@@ -72,12 +72,7 @@ jobs:
           echo "::error::Splunk did not become healthy in time"
           docker logs splunk 2>&1 | tail -n 150
           exit 1
-      # Non-gating for now: the loop runs end to end against real Splunk and uploads the
-      # report, but detection tuning against the live engine is in progress (some
-      # detections that pass the unit tests still need adjusting to fire on live Splunk),
-      # so a coverage gap here should not red the whole build yet.
       - name: Replay every scenario and assert coverage
-        continue-on-error: true
         run: |
           uv run purpleloop coverage --mode fixture \
             --splunk-password Purpleloop_dev_2026 \
