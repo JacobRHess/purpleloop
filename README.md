@@ -32,7 +32,7 @@ was a gap. That record is the product.
 ## What is in the box
 
 - **lab/** a Docker lab: Splunk (free tier), Zeek and Suricata network sensors, and a
-  Linux victim running Sysmon-for-Linux and auditd.
+  Linux victim running Sysmon-for-Linux.
 - **src/purpleloop/** the orchestrator (Python, `uv`): drives the five stages, talks to
   Splunk over HEC and REST, and emits the coverage report.
 - **scenarios/** ATT&CK techniques as code: an emulation spec, the detection(s) that

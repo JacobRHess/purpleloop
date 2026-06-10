@@ -58,7 +58,7 @@ captured live or replayed from a fixture does not change how it is judged.
 | `src/purpleloop/sigma.py` | Converts a detection's Sigma rule to Splunk SPL, mapping each logsource to its index and sourcetype. |
 | `src/purpleloop/report.py` | Renders the coverage HTML and the Navigator layer from a `RunResult`. |
 | `src/purpleloop/app.py` | Generates an installable Splunk app from the scenarios: each detection as a scheduled saved-search alert, plus a coverage dashboard. |
-| `src/purpleloop/cli.py` | `purpleloop list`, `run`, and `coverage` (`run`/`coverage` write `--report` HTML and `--layer` Navigator). |
+| `src/purpleloop/cli.py` | `purpleloop list`, `run`, `coverage`, `build-app`, and `forward` (`run`/`coverage` write `--report` HTML and `--layer` Navigator). |
 | `lab/docker-compose.yml` | Splunk + Zeek + Suricata + Linux victim. |
 | `lab/splunk/` | indexes, HEC and monitor inputs, and `props.conf` (JSON field extraction). |
 | `scenarios/<id>/` | `scenario.yaml`, detection searches, and a telemetry `fixture.jsonl`. |
@@ -137,6 +137,6 @@ static. Third-party actions are pinned to commit SHAs and checkouts set
 A real Windows victim gives the richest host telemetry, but it costs RAM, a licence, and
 fiddly orchestration. Starting Linux-only keeps the entire lab in Docker and reproducible
 by anyone who clones it, which matters more for a portfolio than Windows coverage on day
-one. Sysmon-for-Linux plus auditd still produce process, network and file host events to
-detect on. A Windows victim is a Phase 2+ addition behind the same orchestrator, since the
-loop only cares that telemetry lands in Splunk.
+one. Sysmon-for-Linux still produces process, network and file host events to detect on. A
+Windows victim is a later addition behind the same orchestrator, since the loop only cares
+that telemetry lands in Splunk.
