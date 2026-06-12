@@ -2,7 +2,7 @@
 #   cd lab && LAB_IFACE=<iface> docker compose up -d
 #   Splunk UI: http://localhost:8000  (admin / ${SPLUNK_PASSWORD:-Purpleloop_dev_2026})
 # Sensors write JSON into ./data, which Splunk monitors via inputs.conf. Host
-# telemetry from the victim (Sysmon-for-Linux + auditd) is wired up in Phase 3.
+# telemetry from the victim (Sysmon-for-Linux) is wired up in Phase 3.
 services:
   splunk:
     image: splunk/splunk:9.4.2@sha256:4f798b8dfa75512c5b69b4f162c686e7b194e980559dd40fed78aadc417381be
@@ -47,4 +47,4 @@ services:
     container_name: pl-victim
     command: ["sleep", "infinity"]
     cap_add:
-      - SYS_PTRACE   # Phase 3: Sysmon-for-Linux + auditd, forwarding host events to Splunk
+      - SYS_PTRACE   # Phase 3: Sysmon-for-Linux, forwarding host events to Splunk

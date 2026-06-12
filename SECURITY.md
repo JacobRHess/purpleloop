@@ -1,7 +1,6 @@
 # Security policy
 
-purpleloop is a personal detection-engineering lab, not a production service. There is no
-hosted deployment to attack. If you find a security issue in this code, though (for example
+purpleloop is a personal detection-engineering lab with no hosted deployment to attack. If you find a security issue in this code, though (for example
 a way the scenario loader could run attacker-controlled input, or a CI workflow that could
 leak a token), please report it privately rather than opening a public issue.
 
